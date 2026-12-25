@@ -1,0 +1,38 @@
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.key
+*.pem
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Generated FinBase indexes and model caches
+backend/data/indexes/
+.cache/
+*.faiss
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+.vite/
+.vercel/
+coverage/
+
+# Local tools and temporary files
+.vscode/
+.idea/
+*.log
+*.zip
+.DS_Store
+Thumbs.db

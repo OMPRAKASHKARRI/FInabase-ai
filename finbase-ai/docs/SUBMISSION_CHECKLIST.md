@@ -1,0 +1,11 @@
+# Submission
+- [x] Six original PDFs, source code and setup instructions
+- [x] Architecture, model rationale, API and environment documentation
+- [x] Evaluation cases, JSON, CSV and metric definitions
+- [x] Backend tests, frontend history tests, lint and production build
+- [ ] Confirm PDF publishing rights and push repository
+- [x] Run Groq evaluation and compare against the annotated source locations
+- [ ] Review the live answer and citation exceptions recorded in FINAL_AUDIT.md
+- [ ] Deploy, check browser and phone interactions and test public URLs in a private window
+- [ ] Record and share a video under five minutes
+- [ ] Submit repository, public app, API documentation and recording links

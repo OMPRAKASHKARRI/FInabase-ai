@@ -1,0 +1,219 @@
+"""Evidence-bound numerical checks for financial answers."""
+from dataclasses import dataclass
+from decimal import Decimal
+import re
+
+NUMBER = re.compile(
+    r'(?<![\w.])(?P<prefix>₹\s*|rs\.?\s*|inr\s*|T\s*\+\s*)?'
+    r'(?P<value>-?(?:\d+(?:,\d{2,3})*(?:\.\d+)?(?::\d\d)?|\.\d+))'
+    r'(?:\s*(?:-(?=[a-z]))?(?P<unit>%|percent(?:age)?\b|rupees?\b|am\b|pm\b|'
+    r'(?:business |working |calendar )?days?\b|months?\b|years?\b|hours?\b|lakh[s]?\b))?',
+    re.I,
+)
+
+
+def numbers(text):
+    """Return normalized (unit, value) pairs. Money and rates are never interchangeable."""
+    facts = set()
+    for m in NUMBER.finditer(text.replace('−','-').replace('‑','-').replace('‐','-')):
+        value = m['value'].replace(',', '')
+        unit = (m['unit'] or '').lower().rstrip('s')
+        if ':' in value:
+            h, minute = value.split(':')
+            facts.add(('clock', (int(h), int(minute), unit)))
+            continue
+        value = Decimal(value)
+        if (m['prefix'] or '').lower().startswith('t'):
+            unit = 'T+'
+        elif unit.startswith('percent'):
+            unit = '%'
+        elif unit == 'lakh':
+            unit, value = 'money', value * 100000
+        elif m['prefix'] or unit == 'rupee':
+            unit = 'money'
+        facts.add((unit, value))
+    return facts
+
+
+def supported_numbers(answer, query, refs):
+    evidence = numbers('\n'.join(r['text'] for r in refs))
+    # A customer's elapsed time is a scenario parameter, never a new policy fee.
+    inputs = {x for x in numbers(query) if x[0] in {'month', 'day', 'hour', 'year'}}
+    for fact in numbers(answer):
+        if fact in evidence:
+            continue
+        if fact==('money',0) and zero_fee_supported(answer,query,refs):
+            continue
+        if fact in inputs:
+            unit, value = fact
+            # Do not turn a supplied duration into an invented eligibility threshold.
+            if re.search(rf'(?:minimum|initial|first|lock[- ]?in|at least|must wait|only after)'
+                         rf'(?:\s+\w+){{0,3}}\s+{value}\s+{unit}s?\b', answer, re.I):
+                return False
+            continue
+        if fact[0] == 'day' and any(u.endswith(' day') and v == fact[1] for u,v in evidence):
+            continue
+        return False
+    return True
+
+
+def zero_fee_supported(answer,query,refs):
+    """Accept a monetary zero only for the same explicitly fee-free service."""
+    claim = re.search(r'(?:free|no (?:transaction )?(?:charges?|fees?))\s*\(?\s*'
+                      r'(?:₹|INR|Rs\.?)\s*0\b',answer,re.I)
+    if not claim:
+        return False
+    services = set(re.findall(r'\b[A-Z]{3,}\b',query+' '+answer))-{'KYC','INR','GST'}
+    if not services:
+        return False
+    return any(services <= set(re.findall(r'\b[A-Z]{3,}\b',line)) and
+               re.search(r'\bzero (?:transaction )?(?:charges?|fees?)\b',line,re.I)
+               for r in refs for line in r['text'].splitlines())
+
+
+def verify_surcharge(answer, selected, hits):
+    """A separate GST row must match the card tier, fee label and percentage."""
+    match = re.search(r'(\d+(?:\.\d+)?)\s*%[^%.]{0,110}?(?:plus|\+)\s*GST\b',answer,re.I)
+    if not match:
+        return selected
+    rate = Decimal(match[1])
+    def matches(line):
+        return ('%',rate) in numbers(line) and re.search(r'%\s*(?:plus|\+)\s*GST\b',line,re.I)
+    if any(matches(line) for r in selected for line in r['text'].splitlines()):
+        return selected
+    # Use only a retrieved table whose column and row both identify the charge.
+    for primary in selected:
+        title = primary.get('section_title','')
+        tier = re.search(r'FinBase \w+(?= Credit Card)',title)
+        if not tier:
+            continue
+        for line in primary['text'].splitlines():
+            if ('%',rate) not in numbers(line) or ':' not in line:
+                continue
+            label = line.split(':',1)[0].strip('• ')
+            for table in hits:
+                if table.get('document_id')!=primary.get('document_id'):
+                    continue
+                rows = table['text'].splitlines()
+                if tier[0] not in rows or label not in rows:
+                    continue
+                columns = [x for x in rows if re.fullmatch(r'FinBase \w+',x)]
+                pos = rows.index(label)+1+columns.index(tier[0])
+                if pos<len(rows) and matches(rows[pos]):
+                    return selected+[table]
+    raise ValueError('Unverified surcharge')
+
+
+FORECLOSURE = re.compile(r'\b(?:foreclos\w*|forclos\w*|early payoff)\b', re.I)
+DENIED = re.compile(
+    r"\b(?:not (?:permitted|allowed|possible|available|eligible)|cannot|can't|prohibited|"
+    r"disallowed|barred|not be (?:foreclosed|closed)|no (?:full )?foreclosure)\b", re.I)
+MONTHS = re.compile(r'\b(\d+(?:\.\d+)?)(?:st|nd|rd|th)?[ -]+(?:completed )?months?\b', re.I)
+
+
+def is_foreclosure(q):
+    return bool(FORECLOSURE.search(q) or
+                (re.search(r'\bloan\b',q,re.I) and re.search(r'\bclos(?:e|ing|ure)\b',q,re.I)))
+
+
+@dataclass(frozen=True)
+class Schedule:
+    restriction: int
+    change: int
+    early: Decimal
+    late: Decimal
+    source: str
+
+    def rate(self, query):
+        """An ordinal month or 'within N months' precedes completion of month N."""
+        match = list(MONTHS.finditer(query))[-1]
+        elapsed = Decimal(match[1])
+        before = bool(re.search(r'\b(?:within|before|during|first|initial|prior to|less than|under)'
+                                r'(?: completing)?(?: the)?(?: exactly)?\s*$',
+                                query[:match.start()], re.I) or
+                      re.search(r'\d(?:st|nd|rd|th)\b',match[0],re.I))
+        if elapsed < self.restriction or (before and elapsed == self.restriction):
+            return None
+        if elapsed < self.change or (before and elapsed == self.change):
+            return self.early
+        return self.late
+
+
+def schedule(refs):
+    """Require all three rules in one authoritative passage, not isolated FAQ rates."""
+    for r in refs:
+        if not FORECLOSURE.search(r.get('section_title','')):
+            continue
+        body = ' '.join(r['text'].lower().split())
+        lock = re.search(r'not permitted within the initial (\d+) months', body)
+        early = re.search(r'(\d+(?:\.\d+)?)% of the outstanding principal [^•]*?'
+                          r'prior to completing (\d+) months',body)
+        late = re.search(r'after completing (\d+) months[^•]*?(\d+(?:\.\d+)?)% '
+                         r'of the outstanding principal',body)
+        if lock and early and late and early[2]==late[1] and int(lock[1])<int(early[2]):
+            return Schedule(int(lock[1]),int(early[2]),Decimal(early[1]),Decimal(late[2]),r['chunk_id'])
+    return None
+
+
+def conditional_check(query, answer, refs):
+    """None means the charge schedule is outside the scope of this question."""
+    if not is_foreclosure(query) or not (MONTHS.search(query) or
+            re.search(r'charge|fee|rate|cost|penalty|how much',query,re.I) or '%' in answer):
+        return None
+    policy = schedule(refs)
+    if not policy:
+        return False
+    rates = {v for u,v in numbers(answer) if u=='%'}
+    answer = ' '.join(answer.split())
+    months = {Decimal(m[1]) for m in MONTHS.finditer(answer)}
+    if MONTHS.search(query):
+        rate = policy.rate(query)
+        elapsed = Decimal(list(MONTHS.finditer(query))[-1][1])
+        if rate is None:
+            return (bool(DENIED.search(answer)) and not rates and
+                    months <= {elapsed,policy.restriction} and
+                    not re.search(rf'(?:after|once|from|at)(?: completing)? {policy.restriction} months?',answer,re.I) and
+                    not re.search(r'\b(?:yes|is allowed|is permitted|can foreclose)\b', answer, re.I))
+        if rates!={rate} or DENIED.search(answer) or re.search(
+                r'\b(?:not|waived|free|no (?:charge|fee)|original principal)\b',answer,re.I):
+            return False
+        # A scenario response may mention the actual cutover, but cannot reverse it.
+        if not months <= {elapsed,policy.change,policy.restriction}:
+            return False
+        for m in MONTHS.finditer(answer):
+            month = Decimal(m[1])
+            prefix = answer[:m.start()].lower()
+            before = re.search(r'(?:before|prior to|less than|within|under)(?: completing)?\s*$',prefix)
+            if before and (month != policy.change or rate != policy.early):
+                return False
+            if not before and month!=elapsed and policy.rate(m[0])!=rate:
+                return False
+            if month>elapsed and not before:
+                return False
+        return True
+
+    # For a schedule overview, require explicit direction, fee and boundary in each clause.
+    clauses = re.split(r'[;\n]|(?<!\d)\.|\.(?!\d)',answer.lower())
+    if rates!={policy.early,policy.late}:
+        return False
+    seen = set()
+    for clause in clauses:
+        fees = {v for u,v in numbers(clause) if u=='%'}
+        if DENIED.search(clause) and re.search(
+                rf'\b(?:first|initial|within|before|under) {policy.restriction} months?',clause):
+            seen.add('restricted')
+        if not fees:
+            continue
+        if not re.search(rf'\b{policy.change} months?',clause):
+            return False
+        if re.search(r'before|prior to|less than|under', clause):
+            if fees!={policy.early}:
+                return False
+            seen.add('early')
+        elif re.search(r'after|once|at least|or more|onwards|and above',clause):
+            if fees!={policy.late}:
+                return False
+            seen.add('late')
+        else:
+            return False
+    return seen=={'restricted','early','late'}
