@@ -36,3 +36,10 @@ coverage/
 *.zip
 .DS_Store
 Thumbs.db
+
+# Local assignment reference files
+/Hiring_Assessments*/
+/ARTH*.txt
+/dataset.py
+/inspect_docs.py
+/sample_*.txt
