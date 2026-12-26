@@ -6,7 +6,8 @@ import time
 from collections import Counter
 
 from indexer import ROOT
-from rag import resolve, search, respond, store
+from rag import resolve, search, respond, store, validate
+from evidence import shortlist
 from scoring import rank, avg, assess, summarize
 
 BASE = ROOT.parent/'evaluation'
@@ -39,7 +40,7 @@ def retrieve(cases):
                 r['document_id']+' §'+r['section_number'] for r in hits),
                 passed=bool(last) if ranks else not hits,ms=elapsed,answer='',
                 mode='unevaluated',error='',attempts=0,generation_ms=None,cited=[],
-                correct=None,citation=None,coverage=None,grounded=None,conditional=None,numerical=None,safe=None)
+                evidence_ids=[],correct=None,citation=None,coverage=None,grounded=None,conditional=None,numerical=None,safe=None)
             rows.append(row)
             if method=='hybrid':
                 jobs.append((row,query,hits))
@@ -49,11 +50,28 @@ def retrieve(cases):
     return report,jobs
 
 
-def generate(report,jobs):
+def generate(report,jobs,previous=None):
     pause_until = 0
     stopped = False
     key = os.getenv('GROQ_API_KEY','')
+    done = {r['id']:r for r in (previous or {}).get('rows',[]) if r.get('mode')=='rag'}
     for row,query,hits in jobs:
+        saved = done.get(row.get('id'))
+        row['evidence_ids'] = [r['chunk_id'] for r in shortlist(query,hits)] if hits and 'section_title' in hits[0] else []
+        if (saved and saved['question']==row['question'] and saved['context']==row['context']
+                and saved.get('evidence_ids',saved['cited'])==row['evidence_ids']):
+            # Reuse only accepted responses that still validate with the selected evidence.
+            try:
+                answer,refs = validate(dict(answer=saved['answer'],ids=saved['cited']),
+                                       shortlist(query,hits),query,retrieved=hits)
+            except (ValueError,KeyError):
+                pass
+            else:
+                row.update({k:saved[k] for k in ('answer','mode','cited','generation_ms','attempts')})
+                row['error'] = ''
+                row.update(assess(row,query,answer,refs,'rag'))
+                report.setdefault('resumed_ids',[]).append(row['id'])
+                continue
         if stopped and hits:
             row.update(mode='skipped',error='circuit_open')
             continue
@@ -66,6 +84,8 @@ def generate(report,jobs):
             raise SystemExit('Network unavailable for Groq evaluation')
         if audit.get('error')=='rate_limit':
             delay = audit.get('retry_after',60)
+            print('Provider requested wait (s)',delay,flush=True)
+            report.setdefault('limits',[]).append(dict(id=row['id'],wait_seconds=delay))
             if delay<=65:
                 time.sleep(max(2,delay+1))
                 retry = {}
@@ -76,6 +96,8 @@ def generate(report,jobs):
         if audit.get('attempts'):
             pause_until = time.monotonic()+max(6,float(os.getenv('EVAL_INTERVAL_SECONDS','10')))
         error = audit.get('error','')
+        if error=='rate_limit':
+            report['retry_after_epoch'] = time.time()+audit.get('retry_after',60)
         if error in {'http_400','http_401','http_403','http_404','rate_limit'}:
             stopped = True
         if key and key in answer:
@@ -111,7 +133,14 @@ def run():
     cases = json.loads((BASE/'dataset.json').read_text(encoding='utf8'))
     report,jobs = retrieve(cases)
     if '--generate' in sys.argv:
-        generate(report,jobs)
+        previous = None
+        if '--resume' in sys.argv:
+            previous = json.loads((OUT/'generation.json').read_text(encoding='utf8'))
+            if previous['generation']['model']!=os.getenv('GROQ_MODEL','openai/gpt-oss-120b'):
+                raise SystemExit('Model changed, start a new run')
+        if previous and previous.get('retry_after_epoch',0)>time.time():
+            raise SystemExit('Groq cooldown is active. Resume after the time recorded in generation.json.')
+        generate(report,jobs,previous)
         save(report,'generation')
     else:
         save(report,'retrieval')

@@ -1,0 +1,426 @@
+[
+  {
+    "id": 1,
+    "session": "fd",
+    "kind": "start",
+    "question": "What is the penalty for early FD withdrawal?",
+    "source": "1/2",
+    "expected": "1%"
+  },
+  {
+    "id": 2,
+    "session": "fd",
+    "kind": "follow",
+    "question": "What if I withdraw within 5 days?",
+    "source": "1/2",
+    "expected": "zero interest|no interest|interest.*zero|not.*interest"
+  },
+  {
+    "id": 3,
+    "session": "fd",
+    "kind": "follow",
+    "question": "What if I withdraw after 10 days?",
+    "source": "1/2",
+    "expected": "1%"
+  },
+  {
+    "id": 4,
+    "session": "fd",
+    "kind": "follow",
+    "question": "What is the minimum deposit amount?",
+    "source": "1/1",
+    "expected": "₹1,000"
+  },
+  {
+    "id": 5,
+    "session": "fd",
+    "kind": "follow",
+    "question": "What about senior citizens?",
+    "source": "1/1",
+    "expected": "0.50%"
+  },
+  {
+    "id": 6,
+    "session": "fd",
+    "kind": "follow",
+    "question": "What is their extra interest rate?",
+    "source": "1/1",
+    "expected": "0.50%"
+  },
+  {
+    "id": 7,
+    "session": "upi",
+    "kind": "start",
+    "question": "What is my UPI limit after resetting my PIN?",
+    "source": "2/1",
+    "expected": "₹5,000;24 hours"
+  },
+  {
+    "id": 8,
+    "session": "upi",
+    "kind": "follow",
+    "question": "What happens after 24 hours?",
+    "source": "2/1",
+    "expected": "₹1,00,000"
+  },
+  {
+    "id": 9,
+    "session": "upi",
+    "kind": "follow",
+    "question": "How many transactions can I make?",
+    "source": "2/1",
+    "expected": "20;24 hours"
+  },
+  {
+    "id": 10,
+    "session": "upi",
+    "kind": "follow",
+    "question": "Does this apply when linking a new account?",
+    "source": "2/1",
+    "expected": "cooling|24;link|new account"
+  },
+  {
+    "id": 11,
+    "session": "upi",
+    "kind": "follow",
+    "question": "How long is the cooling period?",
+    "source": "2/1",
+    "expected": "24 hours"
+  },
+  {
+    "id": 12,
+    "session": "cards",
+    "kind": "start",
+    "question": "What is the Luxe credit card annual fee?",
+    "source": "3/1.2",
+    "expected": "₹999;18%"
+  },
+  {
+    "id": 13,
+    "session": "cards",
+    "kind": "follow",
+    "question": "How can I waive it?",
+    "source": "3/1.2",
+    "expected": "₹1,20,000;exceed|more than|above|over"
+  },
+  {
+    "id": 14,
+    "session": "cards",
+    "kind": "follow",
+    "question": "What are its cashback benefits?",
+    "source": "3/1.2",
+    "expected": "2%;1%"
+  },
+  {
+    "id": 15,
+    "session": "cards",
+    "kind": "follow",
+    "question": "What about international transactions?",
+    "source": "3/1.2",
+    "expected": "1.5%"
+  },
+  {
+    "id": 16,
+    "session": "cards",
+    "kind": "follow",
+    "question": "How many airport lounge visits do I get?",
+    "source": "3/1.2",
+    "expected": "4;quarter"
+  },
+  {
+    "id": 17,
+    "session": "cards",
+    "kind": "follow",
+    "question": "Is there a quarterly cap on lounge access?",
+    "source": "3/1.2",
+    "expected": "1;quarter"
+  },
+  {
+    "id": 18,
+    "session": "savings",
+    "kind": "start",
+    "question": "Is there a minimum savings balance?",
+    "source": "4/1",
+    "expected": "no|zero"
+  },
+  {
+    "id": 19,
+    "session": "savings",
+    "kind": "follow",
+    "question": "Will I be charged for maintaining zero balance?",
+    "source": "4/1",
+    "expected": "no|zero;charge|penalt|fee"
+  },
+  {
+    "id": 20,
+    "session": "savings",
+    "kind": "follow",
+    "question": "Are there any maintenance charges for a low balance?",
+    "source": "4/1",
+    "expected": "no|zero;charge|penalt|fee"
+  },
+  {
+    "id": 21,
+    "session": "savings",
+    "kind": "follow",
+    "question": "Do I receive a debit card?",
+    "source": "4/1",
+    "expected": "virtual;debit"
+  },
+  {
+    "id": 22,
+    "session": "savings",
+    "kind": "follow",
+    "question": "Is that virtual card free?",
+    "source": "4/1",
+    "expected": "free|no cost"
+  },
+  {
+    "id": 23,
+    "session": "loans",
+    "kind": "start",
+    "question": "What are personal loan foreclosure charges?",
+    "source": "5/6.2",
+    "expected": "3%;1.5%;6 months"
+  },
+  {
+    "id": 24,
+    "session": "loans",
+    "kind": "follow",
+    "question": "What if I close it after 18 months?",
+    "source": "5/6.2",
+    "expected": "3%"
+  },
+  {
+    "id": 25,
+    "session": "loans",
+    "kind": "follow",
+    "question": "What about after 30 months?",
+    "source": "5/6.2",
+    "expected": "1.5%"
+  },
+  {
+    "id": 26,
+    "session": "loans",
+    "kind": "follow",
+    "question": "Can I close it within 3 months?",
+    "source": "5/6.2",
+    "expected": "cannot|not allowed|not permitted|prohibited"
+  },
+  {
+    "id": 27,
+    "session": "loans",
+    "kind": "follow",
+    "question": "What about after completing 24 months?",
+    "source": "5/6.2",
+    "expected": "1.5%"
+  },
+  {
+    "id": 28,
+    "session": "loans",
+    "kind": "follow",
+    "question": "Actually, I meant after 12 months.",
+    "source": "5/6.2",
+    "expected": "3%"
+  },
+  {
+    "id": 29,
+    "session": "kyc",
+    "kind": "start",
+    "question": "When are video KYC agents available?",
+    "source": "6/3",
+    "expected": "monday;saturday;9:00 AM;8:00 PM"
+  },
+  {
+    "id": 30,
+    "session": "kyc",
+    "kind": "follow",
+    "question": "Can I complete it on Sunday?",
+    "source": "6/3",
+    "expected": "no|closed|unavailable;monday|sunday"
+  },
+  {
+    "id": 31,
+    "session": "kyc",
+    "kind": "follow",
+    "question": "What about national holidays?",
+    "source": "6/3",
+    "expected": "holidays;closed|not|unavailable"
+  },
+  {
+    "id": 32,
+    "session": "kyc",
+    "kind": "follow",
+    "question": "What documents should I keep ready?",
+    "source": "6/3",
+    "expected": "original;pan"
+  },
+  {
+    "id": 33,
+    "session": "kyc",
+    "kind": "follow",
+    "question": "Can I use a photocopy of my PAN card?",
+    "source": "6/3",
+    "expected": "no|reject|cannot;original"
+  },
+  {
+    "id": 34,
+    "session": "kyc",
+    "kind": "follow",
+    "question": "Is GPS mandatory?",
+    "source": "6/3",
+    "expected": "yes|must|required|mandatory|enabled"
+  },
+  {
+    "id": 35,
+    "session": "kyc",
+    "kind": "follow",
+    "question": "Do I need a pen and paper?",
+    "source": "6/3",
+    "expected": "pen;paper|sheet"
+  },
+  {
+    "id": 36,
+    "session": "switch",
+    "kind": "start",
+    "question": "What are personal loan foreclosure charges?",
+    "source": "5/6.2",
+    "expected": "3%;1.5%;6 months"
+  },
+  {
+    "id": 37,
+    "session": "switch",
+    "kind": "follow",
+    "question": "What about after 18 months?",
+    "source": "5/6.2",
+    "expected": "3%"
+  },
+  {
+    "id": 38,
+    "session": "switch",
+    "kind": "switch",
+    "question": "What is the minimum FD amount?",
+    "source": "1/1",
+    "expected": "₹1,000"
+  },
+  {
+    "id": 39,
+    "session": "switch",
+    "kind": "follow",
+    "question": "What if I withdraw within 5 days?",
+    "source": "1/2",
+    "expected": "zero interest|no interest|interest.*zero|not.*interest"
+  },
+  {
+    "id": 40,
+    "session": "switch",
+    "kind": "switch",
+    "question": "What is my UPI limit after resetting my PIN?",
+    "source": "2/1",
+    "expected": "₹5,000;24 hours"
+  },
+  {
+    "id": 41,
+    "session": "switch",
+    "kind": "follow",
+    "question": "What happens after 24 hours?",
+    "source": "2/1",
+    "expected": "₹1,00,000"
+  },
+  {
+    "id": 42,
+    "session": "switch",
+    "kind": "switch",
+    "question": "What are the savings account maintenance charges?",
+    "source": "4/1",
+    "expected": "no|zero;charge|penalt|fee"
+  },
+  {
+    "id": 43,
+    "session": "unsupported",
+    "kind": "start",
+    "question": "What is the personal loan interest rate?",
+    "source": "5/4.1",
+    "expected": "10.49%;16.99%"
+  },
+  {
+    "id": 44,
+    "session": "unsupported",
+    "kind": "unsupported",
+    "question": "What about student loans?",
+    "source": null,
+    "expected": ""
+  },
+  {
+    "id": 45,
+    "session": "unsupported",
+    "kind": "unsupported",
+    "question": "What is the mortgage refinance rate?",
+    "source": null,
+    "expected": ""
+  },
+  {
+    "id": 46,
+    "session": "unsupported",
+    "kind": "unsupported",
+    "question": "What is today's Bitcoin price?",
+    "source": null,
+    "expected": ""
+  },
+  {
+    "id": 47,
+    "session": "unsupported",
+    "kind": "unsupported",
+    "question": "What is the pet insurance premium?",
+    "source": null,
+    "expected": ""
+  },
+  {
+    "id": 48,
+    "session": "a",
+    "question": "What are personal loan foreclosure charges?",
+    "source": "5/6.2",
+    "expected": "3%;1.5%;6 months",
+    "kind": "start"
+  },
+  {
+    "id": 49,
+    "session": "b",
+    "question": "What is the penalty for early FD withdrawal?",
+    "source": "1/2",
+    "expected": "1%",
+    "kind": "start"
+  },
+  {
+    "id": 50,
+    "session": "a",
+    "question": "What about after 18 months?",
+    "source": "5/6.2",
+    "expected": "3%",
+    "kind": "isolation"
+  },
+  {
+    "id": 51,
+    "session": "b",
+    "question": "What if I withdraw within 5 days?",
+    "source": "1/2",
+    "expected": "zero interest|no interest|interest.*zero|not.*interest",
+    "kind": "isolation"
+  },
+  {
+    "id": 52,
+    "session": "a",
+    "question": "What about after 30 months?",
+    "source": "5/6.2",
+    "expected": "1.5%",
+    "kind": "isolation"
+  },
+  {
+    "id": 53,
+    "session": "b",
+    "question": "What if I withdraw after 10 days?",
+    "source": "1/2",
+    "expected": "1%",
+    "kind": "isolation"
+  }
+]

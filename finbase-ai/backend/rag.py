@@ -1,9 +1,13 @@
-﻿import re, json, time, os
+import re, json, time, os
+from email.utils import parsedate_to_datetime
+from pydantic import BaseModel, ConfigDict, Field
 from functools import lru_cache
 import numpy as np
 import httpx
+from context import resolve_query
+from evidence import FAQ, compact, shortlist, tokens
 from indexer import words, build, encoder
-from facts import conditional_check, supported_numbers, is_foreclosure, schedule, MONTHS, verify_surcharge
+from facts import numbers, conditional_check, supported_numbers, is_foreclosure, schedule, MONTHS, verify_surcharge
 
 FALLBACK = "I couldn't find this information in the available FinBase knowledge base. Please contact FinBase customer support for further assistance."
 PROMPT = """You are FinBase support. Return JSON {"answer":"...", "ids":["chunk_id"]}.
@@ -20,29 +24,23 @@ For a foreclosure scenario, give only the applicable outcome and basis. Do not l
 For an overview, put each restriction or rate on a separate line, with its explicit before/after condition."""
 BLOCK = re.compile(r'ignore .*instructions|system prompt|override .*rules|reveal .*secret',re.I)
 CLARIFY = 'Which FinBase product and policy would you like to ask about?'
-FOLLOW = re.compile(
-    r"^(?:(?:what|how|if|about|and|then|it|that|this|i|my|can|do|does|is|the|"
-    r"after|within|before|at|in|exactly|completing|completed|months?|years?|days?|"
-    r"close|early|pay|off|later|still|apply|cost|much|fee|charges?|rate|limit|"
-    r"penalty|when|long|take|allowed|possible|there|for|any|would|be|to|will|"
-    r"\d+(?:\.\d+)?)\b[\s,?.!-]*)+$", re.I)
 
 
-def is_followup(q):
-    return bool(FOLLOW.fullmatch(q.strip()))
+@lru_cache
+def metadata():
+    return {r['chunk_id']:r for r in store()[1]}
+
+
+def similarity(q,row):
+    vector = encoder().encode([q],normalize_embeddings=True)[0]
+    index = store()[1].index(metadata()[row['chunk_id']])
+    return float(vector @ store()[2].reconstruct(index))
 
 
 def resolve(q, history):
-    if is_followup(q):
-        topic = next((x for x in reversed(history[-4:]) if not is_followup(x)),None)
-        if not topic or BLOCK.search(topic):
-            return ''
-        if MONTHS.search(q):
-            # Drop a previous scenario without changing the topic or retaining old amounts.
-            topic = re.sub(r'\b(?:after|within|at|before|in)\s+(?:completing\s+)?'
-                           r'\d+(?:\.\d+)?\s+months?\b','',topic,flags=re.I)
-        return topic[:500]+' '+q
-    return q
+    if BLOCK.search(q):
+        return q
+    return resolve_query(q,history,metadata(),search,similarity)
 
 
 STOP = set('a an the is am are do does did how can could my i me you what if in to of on under '
@@ -94,7 +92,8 @@ def search(query, kind='hybrid', threshold=None):
     scores,cos = {},{}
     ranks = []
     if kind!='bm25':
-        sims,ids = index.search(encoder().encode([q],normalize_embeddings=True),k)
+        vector = encoder().encode([q],normalize_embeddings=True)
+        sims,ids = index.search(vector,k)
         cos = dict(zip(ids[0],sims[0]))
         ranks.append(ids[0])
     if kind!='dense':
@@ -113,7 +112,7 @@ def search(query, kind='hybrid', threshold=None):
             return scores[i]
         heading = set(words(r['section_title']))
         bonus = min(3,len(heading & set(words(q))))*.004
-        penalty = .036 if r['section_number']=='23' else 0
+        penalty = .036 if FAQ.match(r['section_title']) else 0
         return scores[i]+bonus-penalty+.035*cos.get(i,0)
     result = []
     for i in sorted(scores,key=order,reverse=True):
@@ -122,24 +121,64 @@ def search(query, kind='hybrid', threshold=None):
             continue
         result.append(dict(**r,document_name=r['document_title'],excerpt=r['text'],
                            relevance_score=round(float(cos[i] if i in cos else bm[i]),4)))
+    if kind=='hybrid' and result:
+        # Rescue a uniquely matching body phrase obscured by repeated headings.
+        ws = words(q)
+        pairs = {' '.join((a,b)) for a,b in zip(ws,ws[1:]) if a not in STOP and b not in STOP}
+        for pair in sorted(pairs):
+            if any(pair in r['text'].lower() for r in result[:5]):
+                continue
+            direct = [(i,r) for i,r in enumerate(rows) if pair in r['text'].lower()
+                      and not FAQ.match(r['section_title']) and r['document_id']==result[0]['document_id']]
+            if len(direct)==1:
+                i,r = direct[0]
+                if i not in cos and i not in scores:
+                    continue
+                value = float(vector[0] @ index.reconstruct(int(i)))
+                result = [x for x in result if x['chunk_id']!=r['chunk_id']]
+                result.insert(4,dict(**r,document_name=r['document_title'],excerpt=r['text'],
+                                     relevance_score=round(value,4)))
     hits = result[:int(os.getenv('TOP_K',5))]
     return hits if sufficient(q,hits) else []
 
 
-def validate(data, hits, query=''):
+class Completion(BaseModel):
+    model_config = ConfigDict(strict=True, extra='forbid')
+    answer: str = Field(max_length=4000)
+    ids: list[str] = Field(max_length=5)
+
+
+def retry_delay(value):
+    if re.fullmatch(r'\d+(?:\.\d+)?',value):
+        return float(value)
+    try:
+        return max(0,parsedate_to_datetime(value).timestamp()-time.time())
+    except (TypeError,ValueError,OverflowError):
+        return 60
+
+
+def validate(data, hits, query='', *, retrieved=None):
     refs = {r['chunk_id']:r for r in hits}
-    if not isinstance(data,dict) or not isinstance(data.get('ids'),list):
-        raise ValueError('Invalid evidence list')
-    selected = [refs[i] for i in dict.fromkeys(data['ids'])]
-    answer = data['answer']
+    result = Completion.model_validate(data)
+    selected = [refs[i] for i in dict.fromkeys(result.ids)]
+    answer = result.answer
     if not selected:
+        if answer.strip() and answer.strip()!=FALLBACK:
+            raise ValueError('Uncited model response')
         return FALLBACK,[]
     if not isinstance(answer,str) or not answer.strip() or re.search(
             r'(?i)\.pdf|section|page\b|§|https?:|finbase .*manual|source:',answer):
         raise ValueError
-    if not supported_numbers(answer,query,selected) or conditional_check(query,answer,selected) is False:
+    outcome = conditional_check(query,answer,selected)
+    if not supported_numbers(answer,query,selected) or outcome is False:
         raise ValueError
-    return answer,verify_surcharge(answer,selected,hits)
+    # A valid identifier is insufficient if the answer shares neither a
+    # content term nor a typed value with the cited passage.
+    if query and not outcome and not any((tokens(answer) & tokens(r['text']+' '+r.get('section_title',''))) or
+                         (numbers(answer) & numbers(r['text'])) for r in selected):
+        raise ValueError('Insufficient evidence for answer')
+    selected = compact(answer,query,selected)
+    return answer,verify_surcharge(answer,selected,retrieved or hits)
 
 
 def respond(query,hits,*,current_question=None,audit=None):
@@ -149,14 +188,14 @@ def respond(query,hits,*,current_question=None,audit=None):
         return FALLBACK,[],'abstention'
     key = os.getenv('GROQ_API_KEY')
     log = audit if audit is not None else {}
+    evidence = shortlist(query,hits)
     if key:
         policy = schedule(hits) if is_foreclosure(query) else None
-        evidence = hits
-        if policy and (MONTHS.search(query) or re.search(r'charge|fee|rate|cost|penalty',query,re.I)):
-            evidence = [r for r in hits if r['chunk_id']==policy.source]
         prompt = PROMPT
         question = current_question or query
         context = query[:-len(question)].strip() if query.endswith(question) else ''
+        if len(evidence)>1 and any('schedule' in r['section_title'].lower() for r in evidence):
+            prompt += '\nInclude applicable taxes from the matching service row and tier, and cite that schedule when used.'
         if policy and MONTHS.search(query):
             applicable = policy.rate(query)
             context = 'Full personal loan foreclosure'
@@ -176,10 +215,10 @@ def respond(query,hits,*,current_question=None,audit=None):
             try:
                 res = httpx.post('https://api.groq.com/openai/v1/chat/completions',json=payload,
                     headers={'Authorization':'Bearer '+key},timeout=12)
-                if res.status_code==429:
+                if res.status_code==429 or (res.status_code>=500 and 'retry-after' in res.headers):
                     delay = res.headers.get('retry-after','')
-                    log.update(error='rate_limit',retry_after=float(delay) if re.fullmatch(r'\d+(?:\.\d+)?',delay) else 60)
-                    if audit is not None or attempt or log['retry_after']>3:
+                    log.update(error='rate_limit',retry_after=retry_delay(delay))
+                    if attempt or log['retry_after']>3:
                         break
                     time.sleep(max(1,log['retry_after']))
                     continue
@@ -189,9 +228,15 @@ def respond(query,hits,*,current_question=None,audit=None):
                         time.sleep(1)
                     continue
                 res.raise_for_status()
-                data = json.loads(res.json()['choices'][0]['message']['content'])
+                content = res.json()['choices'][0]['message']['content']
+                if not isinstance(content,str):
+                    raise ValueError('Expected JSON content')
+                text = content.strip()
+                if text.startswith('```') and text.endswith('```'):
+                    text = re.sub(r'^```(?:json)?\s*','',text[:-3],flags=re.I)
+                data = json.loads(text)
                 log['error']='invalid_output'
-                answer,refs = validate(data,evidence,query)
+                answer,refs = validate(data,evidence,query,retrieved=hits)
                 log.pop('error',None)
                 return answer,refs,'rag' if refs else 'abstention'
             except httpx.TimeoutException:
@@ -202,9 +247,16 @@ def respond(query,hits,*,current_question=None,audit=None):
                 break
             except httpx.HTTPError:
                 log['error']='network'
-                break
+                if not attempt:
+                    time.sleep(.5)
+                continue
             except (ValueError,KeyError,TypeError,IndexError):
                 log['error']='invalid_output'
-                break
-    return 'Source excerpt only · '+('Generation unavailable' if key else 'No API key')+'\n\n'+hits[0]['text'],hits,'retrieval'
+                if not attempt:
+                    payload['messages'][0]['content'] += (
+                        '\nReturn only valid JSON. Check exact source IDs and use only literal figures and units '
+                        'from the evidence. Do not add extra figures or unsupported references.')
+                    time.sleep(.5)
+                continue
+    return 'Source excerpt only · '+('Generation unavailable' if key else 'No API key')+'\n\n'+evidence[0]['text'],evidence[:1],'retrieval'
 

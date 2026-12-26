@@ -1,0 +1,2287 @@
+{
+  "description": "Pre-generation candidate locations only. No model calls or answer scores.",
+  "retrieval": {
+    "bm25": {
+      "Hit@1": 0.6176,
+      "Hit@3": 1,
+      "Hit@5": 1,
+      "MRR": 0.7892,
+      "abstention": 1,
+      "ms": 3.6768,
+      "correct": null,
+      "citation": null,
+      "coverage": null,
+      "grounded": null,
+      "numerical": null,
+      "conditional": null,
+      "safe": null
+    },
+    "dense": {
+      "Hit@1": 0.4412,
+      "Hit@3": 0.9118,
+      "Hit@5": 0.9412,
+      "MRR": 0.6691,
+      "abstention": 1,
+      "ms": 25.4513,
+      "correct": null,
+      "citation": null,
+      "coverage": null,
+      "grounded": null,
+      "numerical": null,
+      "conditional": null,
+      "safe": null
+    },
+    "hybrid": {
+      "Hit@1": 0.8824,
+      "Hit@3": 0.9706,
+      "Hit@5": 1,
+      "MRR": 0.9289,
+      "abstention": 1,
+      "ms": 30.2458,
+      "correct": null,
+      "citation": null,
+      "coverage": null,
+      "grounded": null,
+      "numerical": null,
+      "conditional": null,
+      "safe": null
+    }
+  },
+  "summary": {
+    "exact": 0.9706,
+    "coverage": 1
+  },
+  "rows": [
+    {
+      "id": 2,
+      "question": "Extra senior citizen FD rate?",
+      "targets": [
+        {
+          "document_id": "sample_1",
+          "section_number": "1",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "259f1348845ae8b4",
+          "filename": "sample_1.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 2,
+          "heading": "Fixed Deposit Tenures, Interest Rates, and Senior Citizen Advantage"
+        },
+        {
+          "chunk_id": "703653daa447800c",
+          "filename": "sample_1.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Premature Liquidation and Penalties"
+        },
+        {
+          "chunk_id": "d4a315ff4728f4d1",
+          "filename": "sample_1.pdf",
+          "section": "23",
+          "start": 8,
+          "end": 8,
+          "heading": "Q001 What is the interest rate for senior citizens on a 1-year Fixed Deposit? (Wealth product query 1)"
+        },
+        {
+          "chunk_id": "32ee47cdbb111322",
+          "filename": "sample_4.pdf",
+          "section": "2",
+          "start": 1,
+          "end": 2,
+          "heading": "Tiered Savings Account Interest Rate Slabs"
+        },
+        {
+          "chunk_id": "c4d0580f8f7e6e26",
+          "filename": "sample_1.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Tax Deducted at Source (TDS) & Form 15G / 15H"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "259f1348845ae8b4",
+          "filename": "sample_1.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 2,
+          "heading": "Fixed Deposit Tenures, Interest Rates, and Senior Citizen Advantage"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 3,
+      "question": "Penalty for premature FD withdrawal?",
+      "targets": [
+        {
+          "document_id": "sample_1",
+          "section_number": "2",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "703653daa447800c",
+          "filename": "sample_1.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Premature Liquidation and Penalties"
+        },
+        {
+          "chunk_id": "259f1348845ae8b4",
+          "filename": "sample_1.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 2,
+          "heading": "Fixed Deposit Tenures, Interest Rates, and Senior Citizen Advantage"
+        },
+        {
+          "chunk_id": "b8dd341ea3f2f29d",
+          "filename": "sample_1.pdf",
+          "section": "23",
+          "start": 8,
+          "end": 8,
+          "heading": "Q002 What penalty is charged if I break my Fixed Deposit before maturity? (Wealth product query 2)"
+        },
+        {
+          "chunk_id": "c4d0580f8f7e6e26",
+          "filename": "sample_1.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Tax Deducted at Source (TDS) & Form 15G / 15H"
+        },
+        {
+          "chunk_id": "10d8885de7a0a51c",
+          "filename": "sample_5.pdf",
+          "section": "6.1",
+          "start": 3,
+          "end": 3,
+          "heading": "Part-Prepayment Terms"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "703653daa447800c",
+          "filename": "sample_1.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Premature Liquidation and Penalties"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 4,
+      "question": "Interest if I break my FD in 4 days?",
+      "targets": [
+        {
+          "document_id": "sample_1",
+          "section_number": "2",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "703653daa447800c",
+          "filename": "sample_1.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Premature Liquidation and Penalties"
+        },
+        {
+          "chunk_id": "259f1348845ae8b4",
+          "filename": "sample_1.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 2,
+          "heading": "Fixed Deposit Tenures, Interest Rates, and Senior Citizen Advantage"
+        },
+        {
+          "chunk_id": "b8dd341ea3f2f29d",
+          "filename": "sample_1.pdf",
+          "section": "23",
+          "start": 8,
+          "end": 8,
+          "heading": "Q002 What penalty is charged if I break my Fixed Deposit before maturity? (Wealth product query 2)"
+        },
+        {
+          "chunk_id": "9cf800cfbd5fddb5",
+          "filename": "sample_3.pdf",
+          "section": "3.1",
+          "start": 2,
+          "end": 2,
+          "heading": "Interest-Free Grace Period"
+        },
+        {
+          "chunk_id": "93052e0bcd22f1de",
+          "filename": "sample_1.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 10,
+          "heading": "Q009 What is the maximum amount I can deposit in a single Fixed Deposit? (Wealth product query 9)"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "703653daa447800c",
+          "filename": "sample_1.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Premature Liquidation and Penalties"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 5,
+      "question": "FD TDS without PAN?",
+      "targets": [
+        {
+          "document_id": "sample_1",
+          "section_number": "3",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "c4d0580f8f7e6e26",
+          "filename": "sample_1.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Tax Deducted at Source (TDS) & Form 15G / 15H"
+        },
+        {
+          "chunk_id": "703653daa447800c",
+          "filename": "sample_1.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Premature Liquidation and Penalties"
+        },
+        {
+          "chunk_id": "cb5f1e9838d3af1d",
+          "filename": "sample_1.pdf",
+          "section": "6",
+          "start": 2,
+          "end": 2,
+          "heading": "Wealth Portfolio Risk & Asset Management Standards 6"
+        },
+        {
+          "chunk_id": "4e2f2d9d7e2b803a",
+          "filename": "sample_1.pdf",
+          "section": "23",
+          "start": 8,
+          "end": 9,
+          "heading": "Q003 How can I avoid TDS deduction on my fixed deposit interest earnings? (Wealth product query 3)"
+        },
+        {
+          "chunk_id": "ebe055bcb83b7abf",
+          "filename": "sample_4.pdf",
+          "section": "19",
+          "start": 8,
+          "end": 8,
+          "heading": "Savings Account Telemetry & Operational Standards 19"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "c4d0580f8f7e6e26",
+          "filename": "sample_1.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Tax Deducted at Source (TDS) & Form 15G / 15H"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 6,
+      "question": "What is the interest rate for senior citizens on a 1-year Fixed Deposit?",
+      "targets": [
+        {
+          "document_id": "sample_1",
+          "section_number": "23",
+          "page": 8
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "259f1348845ae8b4",
+          "filename": "sample_1.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 2,
+          "heading": "Fixed Deposit Tenures, Interest Rates, and Senior Citizen Advantage"
+        },
+        {
+          "chunk_id": "703653daa447800c",
+          "filename": "sample_1.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Premature Liquidation and Penalties"
+        },
+        {
+          "chunk_id": "32ee47cdbb111322",
+          "filename": "sample_4.pdf",
+          "section": "2",
+          "start": 1,
+          "end": 2,
+          "heading": "Tiered Savings Account Interest Rate Slabs"
+        },
+        {
+          "chunk_id": "d4a315ff4728f4d1",
+          "filename": "sample_1.pdf",
+          "section": "23",
+          "start": 8,
+          "end": 8,
+          "heading": "Q001 What is the interest rate for senior citizens on a 1-year Fixed Deposit? (Wealth product query 1)"
+        },
+        {
+          "chunk_id": "57b92e622a59cdf5",
+          "filename": "sample_5.pdf",
+          "section": "4.1",
+          "start": 2,
+          "end": 2,
+          "heading": "Annual Percentage Rate (APR)"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "d4a315ff4728f4d1",
+          "filename": "sample_1.pdf",
+          "section": "23",
+          "start": 8,
+          "end": 8,
+          "heading": "Q001 What is the interest rate for senior citizens on a 1-year Fixed Deposit? (Wealth product query 1)"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 8,
+      "question": "Maximum outbound UPI payments in 24 hours?",
+      "targets": [
+        {
+          "document_id": "sample_2",
+          "section_number": "1",
+          "page": 1
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "a028daaf201a5286",
+          "filename": "sample_2.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 1,
+          "heading": "UPI Limits and 24-Hour Security Cooling Period"
+        },
+        {
+          "chunk_id": "769ac2f77f717fd8",
+          "filename": "sample_2.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q004 What is the standard daily transaction limit for UPI payments? (Payment incident case 4)"
+        },
+        {
+          "chunk_id": "4038bbc0bd0e18a3",
+          "filename": "sample_4.pdf",
+          "section": "23",
+          "start": 10,
+          "end": 10,
+          "heading": "Q006 What is the daily transaction limit for UPI payments? (Operational inquiry 6)"
+        },
+        {
+          "chunk_id": "ac7db69d2fc18870",
+          "filename": "sample_2.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q003 What is the UPI transfer limit during the first 24 hours of resetting my PIN? (Payment incident case 3)"
+        },
+        {
+          "chunk_id": "34f443337f3a38a9",
+          "filename": "sample_4.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Electronic Fund Transfer Limits & Charges"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "a028daaf201a5286",
+          "filename": "sample_2.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 1,
+          "heading": "UPI Limits and 24-Hour Security Cooling Period"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 9,
+      "question": "Failed UPI auto reversal timeline?",
+      "targets": [
+        {
+          "document_id": "sample_2",
+          "section_number": "2",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "5ca77debd7f89a19",
+          "filename": "sample_2.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Failed Transactions and Auto-Reversal Turnaround Time (TAT)"
+        },
+        {
+          "chunk_id": "41f7584bd31991b1",
+          "filename": "sample_2.pdf",
+          "section": "21",
+          "start": 8,
+          "end": 8,
+          "heading": "Master Auto-Reversal SLA and Compensation Matrix"
+        },
+        {
+          "chunk_id": "836116c939d447a0",
+          "filename": "sample_2.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q001 My UPI transaction failed but money was deducted. When will I receive a refund? (Payment incident case"
+        },
+        {
+          "chunk_id": "fd723d306268877a",
+          "filename": "sample_2.pdf",
+          "section": "23",
+          "start": 10,
+          "end": 10,
+          "heading": "Q008 Why did my UPI payment fail with response code U69? (Payment incident case 8)"
+        },
+        {
+          "chunk_id": "1c49ef65a9e0d229",
+          "filename": "sample_2.pdf",
+          "section": "11",
+          "start": 5,
+          "end": 5,
+          "heading": "Payment Gateway Mechanics & Settlement Standards 11"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "5ca77debd7f89a19",
+          "filename": "sample_2.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Failed Transactions and Auto-Reversal Turnaround Time (TAT)"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 10,
+      "question": "Compensation for delayed payment reversal?",
+      "targets": [
+        {
+          "document_id": "sample_2",
+          "section_number": "2",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "5ca77debd7f89a19",
+          "filename": "sample_2.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Failed Transactions and Auto-Reversal Turnaround Time (TAT)"
+        },
+        {
+          "chunk_id": "41f7584bd31991b1",
+          "filename": "sample_2.pdf",
+          "section": "21",
+          "start": 8,
+          "end": 8,
+          "heading": "Master Auto-Reversal SLA and Compensation Matrix"
+        },
+        {
+          "chunk_id": "5697738a252786ce",
+          "filename": "sample_2.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q002 What compensation is payable if my failed transaction refund is delayed? (Payment incident case 2)"
+        },
+        {
+          "chunk_id": "1c49ef65a9e0d229",
+          "filename": "sample_2.pdf",
+          "section": "11",
+          "start": 5,
+          "end": 5,
+          "heading": "Payment Gateway Mechanics & Settlement Standards 11"
+        },
+        {
+          "chunk_id": "209d9792c36edd4e",
+          "filename": "sample_2.pdf",
+          "section": "12",
+          "start": 5,
+          "end": 5,
+          "heading": "Payment Gateway Mechanics & Settlement Standards 12"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "5ca77debd7f89a19",
+          "filename": "sample_2.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Failed Transactions and Auto-Reversal Turnaround Time (TAT)"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 11,
+      "question": "Merchant dispute reporting deadline?",
+      "targets": [
+        {
+          "document_id": "sample_2",
+          "section_number": "3",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "8382488bb9cb3397",
+          "filename": "sample_2.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Merchant Disputes, Chargebacks, and Provisional Credit"
+        },
+        {
+          "chunk_id": "14b07b0d960b06d5",
+          "filename": "sample_2.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 10,
+          "heading": "Q006 When do I get provisional credit for a disputed merchant transaction? (Payment incident case 6)"
+        },
+        {
+          "chunk_id": "24a45cf88eaa572c",
+          "filename": "sample_2.pdf",
+          "section": "15",
+          "start": 6,
+          "end": 6,
+          "heading": "Payment Gateway Mechanics & Settlement Standards 15"
+        },
+        {
+          "chunk_id": "cce05cdf6ad19399",
+          "filename": "sample_2.pdf",
+          "section": "8",
+          "start": 3,
+          "end": 4,
+          "heading": "Payment Gateway Mechanics & Settlement Standards 8"
+        },
+        {
+          "chunk_id": "ec64c2e7cf2ea918",
+          "filename": "sample_2.pdf",
+          "section": "19",
+          "start": 8,
+          "end": 8,
+          "heading": "Payment Gateway Mechanics & Settlement Standards 19"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "8382488bb9cb3397",
+          "filename": "sample_2.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Merchant Disputes, Chargebacks, and Provisional Credit"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 12,
+      "question": "When does merchant provisional credit arrive?",
+      "targets": [
+        {
+          "document_id": "sample_2",
+          "section_number": "3",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "8382488bb9cb3397",
+          "filename": "sample_2.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Merchant Disputes, Chargebacks, and Provisional Credit"
+        },
+        {
+          "chunk_id": "14b07b0d960b06d5",
+          "filename": "sample_2.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 10,
+          "heading": "Q006 When do I get provisional credit for a disputed merchant transaction? (Payment incident case 6)"
+        },
+        {
+          "chunk_id": "7ad885ef7152d420",
+          "filename": "sample_3.pdf",
+          "section": "18",
+          "start": 8,
+          "end": 8,
+          "heading": "Credit Card Processing Rules & Security Standards 18"
+        },
+        {
+          "chunk_id": "8a731c5548969950",
+          "filename": "sample_3.pdf",
+          "section": "17",
+          "start": 8,
+          "end": 8,
+          "heading": "Credit Card Processing Rules & Security Standards 17"
+        },
+        {
+          "chunk_id": "4bcedcb023f4e6a6",
+          "filename": "sample_3.pdf",
+          "section": "15",
+          "start": 7,
+          "end": 7,
+          "heading": "Credit Card Processing Rules & Security Standards 15"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "8382488bb9cb3397",
+          "filename": "sample_2.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Merchant Disputes, Chargebacks, and Provisional Credit"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 14,
+      "question": "Is lounge access included with Neo?",
+      "targets": [
+        {
+          "document_id": "sample_3",
+          "section_number": "1.1",
+          "page": 1
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "e7d93345d04e1fc2",
+          "filename": "sample_3.pdf",
+          "section": "1.1",
+          "start": 1,
+          "end": 2,
+          "heading": "FinBase Neo Credit Card (Lifetime Free)"
+        },
+        {
+          "chunk_id": "6e6ace8827600558",
+          "filename": "sample_3.pdf",
+          "section": "1.3",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Metal Credit Card (Ultra-Premium)"
+        },
+        {
+          "chunk_id": "164a7a6d6a0a5e09",
+          "filename": "sample_3.pdf",
+          "section": "1.2",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Luxe Credit Card (Lifestyle & Travel)"
+        },
+        {
+          "chunk_id": "106eb81f26c0d7a2",
+          "filename": "sample_3.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Credit Card Fees and Penalties"
+        },
+        {
+          "chunk_id": "c51be923191c72c5",
+          "filename": "sample_3.pdf",
+          "section": "23",
+          "start": 10,
+          "end": 10,
+          "heading": "Q004 How many complimentary airport lounge visits come with the FinBase Luxe card? (Card operational"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "e7d93345d04e1fc2",
+          "filename": "sample_3.pdf",
+          "section": "1.1",
+          "start": 1,
+          "end": 2,
+          "heading": "FinBase Neo Credit Card (Lifetime Free)"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 15,
+      "question": "Annual fee for Luxe?",
+      "targets": [
+        {
+          "document_id": "sample_3",
+          "section_number": "1.2",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "164a7a6d6a0a5e09",
+          "filename": "sample_3.pdf",
+          "section": "1.2",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Luxe Credit Card (Lifestyle & Travel)"
+        },
+        {
+          "chunk_id": "6e6ace8827600558",
+          "filename": "sample_3.pdf",
+          "section": "1.3",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Metal Credit Card (Ultra-Premium)"
+        },
+        {
+          "chunk_id": "106eb81f26c0d7a2",
+          "filename": "sample_3.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Credit Card Fees and Penalties"
+        },
+        {
+          "chunk_id": "69c60a1c2d279496",
+          "filename": "sample_3.pdf",
+          "section": "23",
+          "start": 10,
+          "end": 10,
+          "heading": "Q002 What is the annual fee for the FinBase Luxe card and how can I get it waived? (Card operational case 2)"
+        },
+        {
+          "chunk_id": "bef7fcc4eed84d4a",
+          "filename": "sample_4.pdf",
+          "section": "21",
+          "start": 8,
+          "end": 9,
+          "heading": "Master Schedule of Savings Account Charges"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "164a7a6d6a0a5e09",
+          "filename": "sample_3.pdf",
+          "section": "1.2",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Luxe Credit Card (Lifestyle & Travel)"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 16,
+      "question": "Luxe foreign currency markup?",
+      "targets": [
+        {
+          "document_id": "sample_3",
+          "section_number": "1.2",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "164a7a6d6a0a5e09",
+          "filename": "sample_3.pdf",
+          "section": "1.2",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Luxe Credit Card (Lifestyle & Travel)"
+        },
+        {
+          "chunk_id": "439542052c836319",
+          "filename": "sample_3.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 10,
+          "heading": "Q001 What is the foreign currency markup on the FinBase Luxe card? (Card operational case 1)"
+        },
+        {
+          "chunk_id": "6e6ace8827600558",
+          "filename": "sample_3.pdf",
+          "section": "1.3",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Metal Credit Card (Ultra-Premium)"
+        },
+        {
+          "chunk_id": "106eb81f26c0d7a2",
+          "filename": "sample_3.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Credit Card Fees and Penalties"
+        },
+        {
+          "chunk_id": "fc928fc17decef69",
+          "filename": "sample_3.pdf",
+          "section": "23",
+          "start": 10,
+          "end": 10,
+          "heading": "Q006 What is the foreign currency markup fee on the FinBase Metal card? (Card operational case 6)"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "164a7a6d6a0a5e09",
+          "filename": "sample_3.pdf",
+          "section": "1.2",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Luxe Credit Card (Lifestyle & Travel)"
+        },
+        {
+          "chunk_id": "106eb81f26c0d7a2",
+          "filename": "sample_3.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Credit Card Fees and Penalties"
+        }
+      ],
+      "exact": false,
+      "coverage": true
+    },
+    {
+      "id": 17,
+      "question": "Metal card fee waiver spend threshold?",
+      "targets": [
+        {
+          "document_id": "sample_3",
+          "section_number": "1.3",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "6e6ace8827600558",
+          "filename": "sample_3.pdf",
+          "section": "1.3",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Metal Credit Card (Ultra-Premium)"
+        },
+        {
+          "chunk_id": "164a7a6d6a0a5e09",
+          "filename": "sample_3.pdf",
+          "section": "1.2",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Luxe Credit Card (Lifestyle & Travel)"
+        },
+        {
+          "chunk_id": "db5efeb0ac37c84b",
+          "filename": "sample_3.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Credit Card Fees and Penalties"
+        },
+        {
+          "chunk_id": "106eb81f26c0d7a2",
+          "filename": "sample_3.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Credit Card Fees and Penalties"
+        },
+        {
+          "chunk_id": "69c60a1c2d279496",
+          "filename": "sample_3.pdf",
+          "section": "23",
+          "start": 10,
+          "end": 10,
+          "heading": "Q002 What is the annual fee for the FinBase Luxe card and how can I get it waived? (Card operational case 2)"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "6e6ace8827600558",
+          "filename": "sample_3.pdf",
+          "section": "1.3",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Metal Credit Card (Ultra-Premium)"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 18,
+      "question": "Metal rewards on flights?",
+      "targets": [
+        {
+          "document_id": "sample_3",
+          "section_number": "1.3",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "6e6ace8827600558",
+          "filename": "sample_3.pdf",
+          "section": "1.3",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Metal Credit Card (Ultra-Premium)"
+        },
+        {
+          "chunk_id": "e7d93345d04e1fc2",
+          "filename": "sample_3.pdf",
+          "section": "1.1",
+          "start": 1,
+          "end": 2,
+          "heading": "FinBase Neo Credit Card (Lifetime Free)"
+        },
+        {
+          "chunk_id": "164a7a6d6a0a5e09",
+          "filename": "sample_3.pdf",
+          "section": "1.2",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Luxe Credit Card (Lifestyle & Travel)"
+        },
+        {
+          "chunk_id": "db5efeb0ac37c84b",
+          "filename": "sample_3.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Credit Card Fees and Penalties"
+        },
+        {
+          "chunk_id": "106eb81f26c0d7a2",
+          "filename": "sample_3.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Credit Card Fees and Penalties"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "6e6ace8827600558",
+          "filename": "sample_3.pdf",
+          "section": "1.3",
+          "start": 2,
+          "end": 2,
+          "heading": "FinBase Metal Credit Card (Ultra-Premium)"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 20,
+      "question": "Is the virtual debit card free?",
+      "targets": [
+        {
+          "document_id": "sample_4",
+          "section_number": "1",
+          "page": 1
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "e7d93345d04e1fc2",
+          "filename": "sample_3.pdf",
+          "section": "1.1",
+          "start": 1,
+          "end": 2,
+          "heading": "FinBase Neo Credit Card (Lifetime Free)"
+        },
+        {
+          "chunk_id": "bef7fcc4eed84d4a",
+          "filename": "sample_4.pdf",
+          "section": "21",
+          "start": 8,
+          "end": 9,
+          "heading": "Master Schedule of Savings Account Charges"
+        },
+        {
+          "chunk_id": "30f73a39c975469f",
+          "filename": "sample_4.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 1,
+          "heading": "Account Features and Minimum Balance Terms"
+        },
+        {
+          "chunk_id": "98ed12370c0cb0c7",
+          "filename": "sample_4.pdf",
+          "section": "23",
+          "start": 10,
+          "end": 10,
+          "heading": "Q008 What is the cost of the virtual debit card? (Operational inquiry 8)"
+        },
+        {
+          "chunk_id": "4da14b8858aea87d",
+          "filename": "sample_4.pdf",
+          "section": "23",
+          "start": 10,
+          "end": 10,
+          "heading": "Q009 Can I request a physical debit card? (Operational inquiry 9)"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "30f73a39c975469f",
+          "filename": "sample_4.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 1,
+          "heading": "Account Features and Minimum Balance Terms"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 21,
+      "question": "Savings rate up to one lakh?",
+      "targets": [
+        {
+          "document_id": "sample_4",
+          "section_number": "2",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "32ee47cdbb111322",
+          "filename": "sample_4.pdf",
+          "section": "2",
+          "start": 1,
+          "end": 2,
+          "heading": "Tiered Savings Account Interest Rate Slabs"
+        },
+        {
+          "chunk_id": "ebe055bcb83b7abf",
+          "filename": "sample_4.pdf",
+          "section": "19",
+          "start": 8,
+          "end": 8,
+          "heading": "Savings Account Telemetry & Operational Standards 19"
+        },
+        {
+          "chunk_id": "cbf1f584989a2c83",
+          "filename": "sample_4.pdf",
+          "section": "20",
+          "start": 8,
+          "end": 8,
+          "heading": "Savings Account Telemetry & Operational Standards 20"
+        },
+        {
+          "chunk_id": "c9ebaec1d889ceec",
+          "filename": "sample_4.pdf",
+          "section": "17",
+          "start": 7,
+          "end": 7,
+          "heading": "Savings Account Telemetry & Operational Standards 17"
+        },
+        {
+          "chunk_id": "bef7fcc4eed84d4a",
+          "filename": "sample_4.pdf",
+          "section": "21",
+          "start": 8,
+          "end": 9,
+          "heading": "Master Schedule of Savings Account Charges"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "32ee47cdbb111322",
+          "filename": "sample_4.pdf",
+          "section": "2",
+          "start": 1,
+          "end": 2,
+          "heading": "Tiered Savings Account Interest Rate Slabs"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 22,
+      "question": "Daily IMPS limit?",
+      "targets": [
+        {
+          "document_id": "sample_4",
+          "section_number": "3",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "34f443337f3a38a9",
+          "filename": "sample_4.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Electronic Fund Transfer Limits & Charges"
+        },
+        {
+          "chunk_id": "a028daaf201a5286",
+          "filename": "sample_2.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 1,
+          "heading": "UPI Limits and 24-Hour Security Cooling Period"
+        },
+        {
+          "chunk_id": "054ea3191c946f53",
+          "filename": "sample_3.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Credit Limit Assignment and Enhancement"
+        },
+        {
+          "chunk_id": "4038bbc0bd0e18a3",
+          "filename": "sample_4.pdf",
+          "section": "23",
+          "start": 10,
+          "end": 10,
+          "heading": "Q006 What is the daily transaction limit for UPI payments? (Operational inquiry 6)"
+        },
+        {
+          "chunk_id": "769ac2f77f717fd8",
+          "filename": "sample_2.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q004 What is the standard daily transaction limit for UPI payments? (Payment incident case 4)"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "34f443337f3a38a9",
+          "filename": "sample_4.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Electronic Fund Transfer Limits & Charges"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 23,
+      "question": "NEFT and RTGS charges for full KYC?",
+      "targets": [
+        {
+          "document_id": "sample_4",
+          "section_number": "3",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "6a8bdaee298c7413",
+          "filename": "sample_6.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 1,
+          "heading": "Customer Identification and KYC Tiers"
+        },
+        {
+          "chunk_id": "34f443337f3a38a9",
+          "filename": "sample_4.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Electronic Fund Transfer Limits & Charges"
+        },
+        {
+          "chunk_id": "e5cd10b79cf95524",
+          "filename": "sample_6.pdf",
+          "section": "4",
+          "start": 2,
+          "end": 2,
+          "heading": "Account Inactivity, Dormancy, and Reactivation"
+        },
+        {
+          "chunk_id": "02fe51aebb41973b",
+          "filename": "sample_6.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Video KYC Process, Timings, and Prerequisites"
+        },
+        {
+          "chunk_id": "bef7fcc4eed84d4a",
+          "filename": "sample_4.pdf",
+          "section": "21",
+          "start": 8,
+          "end": 9,
+          "heading": "Master Schedule of Savings Account Charges"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "34f443337f3a38a9",
+          "filename": "sample_4.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Electronic Fund Transfer Limits & Charges"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 24,
+      "question": "Free partner ATM withdrawals per month?",
+      "targets": [
+        {
+          "document_id": "sample_4",
+          "section_number": "3",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "34f443337f3a38a9",
+          "filename": "sample_4.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Electronic Fund Transfer Limits & Charges"
+        },
+        {
+          "chunk_id": "bef7fcc4eed84d4a",
+          "filename": "sample_4.pdf",
+          "section": "21",
+          "start": 8,
+          "end": 9,
+          "heading": "Master Schedule of Savings Account Charges"
+        },
+        {
+          "chunk_id": "e7d93345d04e1fc2",
+          "filename": "sample_3.pdf",
+          "section": "1.1",
+          "start": 1,
+          "end": 2,
+          "heading": "FinBase Neo Credit Card (Lifetime Free)"
+        },
+        {
+          "chunk_id": "91fe062f6232f69b",
+          "filename": "sample_3.pdf",
+          "section": "3.3",
+          "start": 2,
+          "end": 2,
+          "heading": "Finance Charges and Annual Percentage Rate (APR)"
+        },
+        {
+          "chunk_id": "2ec7131e75943504",
+          "filename": "sample_4.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q004 How many free ATM withdrawals are available each month? (Operational inquiry 4)"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "34f443337f3a38a9",
+          "filename": "sample_4.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Electronic Fund Transfer Limits & Charges"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 26,
+      "question": "Minimum salaried monthly income for a loan?",
+      "targets": [
+        {
+          "document_id": "sample_5",
+          "section_number": "2.2",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "cc4be565b34c318e",
+          "filename": "sample_5.pdf",
+          "section": "2.2",
+          "start": 2,
+          "end": 2,
+          "heading": "Employment and Monthly Income Thresholds"
+        },
+        {
+          "chunk_id": "860855cdd407442c",
+          "filename": "sample_5.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Loan Quantums, Slabs, and Tenure Options"
+        },
+        {
+          "chunk_id": "fdef82306121cd5c",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 10,
+          "end": 10,
+          "heading": "Q006 What is the minimum monthly income to qualify for a salaried personal loan? (Operational case 6)"
+        },
+        {
+          "chunk_id": "9df9004435cd85d3",
+          "filename": "sample_5.pdf",
+          "section": "2.3",
+          "start": 2,
+          "end": 2,
+          "heading": "Bureau Credit Score and Repayment History"
+        },
+        {
+          "chunk_id": "10d8885de7a0a51c",
+          "filename": "sample_5.pdf",
+          "section": "6.1",
+          "start": 3,
+          "end": 3,
+          "heading": "Part-Prepayment Terms"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "cc4be565b34c318e",
+          "filename": "sample_5.pdf",
+          "section": "2.2",
+          "start": 2,
+          "end": 2,
+          "heading": "Employment and Monthly Income Thresholds"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 27,
+      "question": "Penalty free part prepayment cap?",
+      "targets": [
+        {
+          "document_id": "sample_5",
+          "section_number": "6.1",
+          "page": 3
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "10d8885de7a0a51c",
+          "filename": "sample_5.pdf",
+          "section": "6.1",
+          "start": 3,
+          "end": 3,
+          "heading": "Part-Prepayment Terms"
+        },
+        {
+          "chunk_id": "65468ee723ce4a31",
+          "filename": "sample_4.pdf",
+          "section": "7",
+          "start": 3,
+          "end": 3,
+          "heading": "Savings Account Telemetry & Operational Standards 7"
+        },
+        {
+          "chunk_id": "d51edbe3484daedd",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 10,
+          "end": 10,
+          "heading": "Q004 How much part-prepayment can I make without paying any fee? (Operational case 4)"
+        },
+        {
+          "chunk_id": "4368da9c4ead3775",
+          "filename": "sample_4.pdf",
+          "section": "12",
+          "start": 5,
+          "end": 5,
+          "heading": "Savings Account Telemetry & Operational Standards 12"
+        },
+        {
+          "chunk_id": "135ff2938c3ad5c9",
+          "filename": "sample_4.pdf",
+          "section": "8",
+          "start": 3,
+          "end": 4,
+          "heading": "Savings Account Telemetry & Operational Standards 8"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "10d8885de7a0a51c",
+          "filename": "sample_5.pdf",
+          "section": "6.1",
+          "start": 3,
+          "end": 3,
+          "heading": "Part-Prepayment Terms"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 28,
+      "question": "What are personal loan foreclosure charges?",
+      "targets": [
+        {
+          "document_id": "sample_5",
+          "section_number": "6.2",
+          "page": 3
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "d303b0f617fed81f",
+          "filename": "sample_5.pdf",
+          "section": "6.2",
+          "start": 3,
+          "end": 3,
+          "heading": "Foreclosure Charges & Rules"
+        },
+        {
+          "chunk_id": "3cd293b3ff9332a6",
+          "filename": "sample_5.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Personal Loan Fees and Charges"
+        },
+        {
+          "chunk_id": "cb8f4850753049b9",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q001 What is the foreclosure charge if I close my personal loan in 18 months? (Operational case 1)"
+        },
+        {
+          "chunk_id": "0b28f2d9e0eb26c2",
+          "filename": "sample_5.pdf",
+          "section": "4.2",
+          "start": 2,
+          "end": 2,
+          "heading": "Upfront Processing Charges"
+        },
+        {
+          "chunk_id": "4c17f654b2493646",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q002 What is the foreclosure charge if I close my personal loan after 26 months? (Operational case 2)"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "d303b0f617fed81f",
+          "filename": "sample_5.pdf",
+          "section": "6.2",
+          "start": 3,
+          "end": 3,
+          "heading": "Foreclosure Charges & Rules"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 29,
+      "question": "What if I close it after 18 months?",
+      "targets": [
+        {
+          "document_id": "sample_5",
+          "section_number": "6.2",
+          "page": 3
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "d303b0f617fed81f",
+          "filename": "sample_5.pdf",
+          "section": "6.2",
+          "start": 3,
+          "end": 3,
+          "heading": "Foreclosure Charges & Rules"
+        },
+        {
+          "chunk_id": "3cd293b3ff9332a6",
+          "filename": "sample_5.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Personal Loan Fees and Charges"
+        },
+        {
+          "chunk_id": "cb8f4850753049b9",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q001 What is the foreclosure charge if I close my personal loan in 18 months? (Operational case 1)"
+        },
+        {
+          "chunk_id": "4c17f654b2493646",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q002 What is the foreclosure charge if I close my personal loan after 26 months? (Operational case 2)"
+        },
+        {
+          "chunk_id": "0f3adb1fdc5bb651",
+          "filename": "sample_5.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Personal Loan Fees and Charges"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "d303b0f617fed81f",
+          "filename": "sample_5.pdf",
+          "section": "6.2",
+          "start": 3,
+          "end": 3,
+          "heading": "Foreclosure Charges & Rules"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 30,
+      "question": "What about after 30 months?",
+      "targets": [
+        {
+          "document_id": "sample_5",
+          "section_number": "6.2",
+          "page": 3
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "d303b0f617fed81f",
+          "filename": "sample_5.pdf",
+          "section": "6.2",
+          "start": 3,
+          "end": 3,
+          "heading": "Foreclosure Charges & Rules"
+        },
+        {
+          "chunk_id": "3cd293b3ff9332a6",
+          "filename": "sample_5.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Personal Loan Fees and Charges"
+        },
+        {
+          "chunk_id": "4c17f654b2493646",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q002 What is the foreclosure charge if I close my personal loan after 26 months? (Operational case 2)"
+        },
+        {
+          "chunk_id": "cb8f4850753049b9",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q001 What is the foreclosure charge if I close my personal loan in 18 months? (Operational case 1)"
+        },
+        {
+          "chunk_id": "88f8b9a4603c6bcc",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 10,
+          "end": 10,
+          "heading": "Q003 Can I close my personal loan within 3 months of getting it? (Operational case 3)"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "d303b0f617fed81f",
+          "filename": "sample_5.pdf",
+          "section": "6.2",
+          "start": 3,
+          "end": 3,
+          "heading": "Foreclosure Charges & Rules"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 31,
+      "question": "Can I close it within 3 months?",
+      "targets": [
+        {
+          "document_id": "sample_5",
+          "section_number": "6.2",
+          "page": 3
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "d303b0f617fed81f",
+          "filename": "sample_5.pdf",
+          "section": "6.2",
+          "start": 3,
+          "end": 3,
+          "heading": "Foreclosure Charges & Rules"
+        },
+        {
+          "chunk_id": "88f8b9a4603c6bcc",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 10,
+          "end": 10,
+          "heading": "Q003 Can I close my personal loan within 3 months of getting it? (Operational case 3)"
+        },
+        {
+          "chunk_id": "3cd293b3ff9332a6",
+          "filename": "sample_5.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Personal Loan Fees and Charges"
+        },
+        {
+          "chunk_id": "cb8f4850753049b9",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q001 What is the foreclosure charge if I close my personal loan in 18 months? (Operational case 1)"
+        },
+        {
+          "chunk_id": "4c17f654b2493646",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q002 What is the foreclosure charge if I close my personal loan after 26 months? (Operational case 2)"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "d303b0f617fed81f",
+          "filename": "sample_5.pdf",
+          "section": "6.2",
+          "start": 3,
+          "end": 3,
+          "heading": "Foreclosure Charges & Rules"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 32,
+      "question": "Foreclosure after completing exactly 24 months?",
+      "targets": [
+        {
+          "document_id": "sample_5",
+          "section_number": "6.2",
+          "page": 3
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "d303b0f617fed81f",
+          "filename": "sample_5.pdf",
+          "section": "6.2",
+          "start": 3,
+          "end": 3,
+          "heading": "Foreclosure Charges & Rules"
+        },
+        {
+          "chunk_id": "3cd293b3ff9332a6",
+          "filename": "sample_5.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Personal Loan Fees and Charges"
+        },
+        {
+          "chunk_id": "4c17f654b2493646",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q002 What is the foreclosure charge if I close my personal loan after 26 months? (Operational case 2)"
+        },
+        {
+          "chunk_id": "cb8f4850753049b9",
+          "filename": "sample_5.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q001 What is the foreclosure charge if I close my personal loan in 18 months? (Operational case 1)"
+        },
+        {
+          "chunk_id": "10d8885de7a0a51c",
+          "filename": "sample_5.pdf",
+          "section": "6.1",
+          "start": 3,
+          "end": 3,
+          "heading": "Part-Prepayment Terms"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "d303b0f617fed81f",
+          "filename": "sample_5.pdf",
+          "section": "6.2",
+          "start": 3,
+          "end": 3,
+          "heading": "Foreclosure Charges & Rules"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 33,
+      "question": "NOC after settling the loan takes how long?",
+      "targets": [
+        {
+          "document_id": "sample_5",
+          "section_number": "6.3",
+          "page": 3
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "15fe278b92f6e2c5",
+          "filename": "sample_5.pdf",
+          "section": "6.3",
+          "start": 3,
+          "end": 3,
+          "heading": "No-Objection Certificate (NOC) and Lien Discharge"
+        },
+        {
+          "chunk_id": "3cd293b3ff9332a6",
+          "filename": "sample_5.pdf",
+          "section": "21",
+          "start": 9,
+          "end": 9,
+          "heading": "Master Schedule of Personal Loan Fees and Charges"
+        },
+        {
+          "chunk_id": "d303b0f617fed81f",
+          "filename": "sample_5.pdf",
+          "section": "6.2",
+          "start": 3,
+          "end": 3,
+          "heading": "Foreclosure Charges & Rules"
+        },
+        {
+          "chunk_id": "aa36bcd4c0adc48a",
+          "filename": "sample_5.pdf",
+          "section": "2.1",
+          "start": 2,
+          "end": 2,
+          "heading": "Age and Nationality"
+        },
+        {
+          "chunk_id": "a721c43b3e0f295e",
+          "filename": "sample_5.pdf",
+          "section": "19",
+          "start": 8,
+          "end": 8,
+          "heading": "Operational Procedures, Underwriting Rules & Standards 19"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "15fe278b92f6e2c5",
+          "filename": "sample_5.pdf",
+          "section": "6.3",
+          "start": 3,
+          "end": 3,
+          "heading": "No-Objection Certificate (NOC) and Lien Discharge"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 35,
+      "question": "Monthly credit limit under minimum KYC?",
+      "targets": [
+        {
+          "document_id": "sample_6",
+          "section_number": "1",
+          "page": 1
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "6a8bdaee298c7413",
+          "filename": "sample_6.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 1,
+          "heading": "Customer Identification and KYC Tiers"
+        },
+        {
+          "chunk_id": "054ea3191c946f53",
+          "filename": "sample_3.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Credit Limit Assignment and Enhancement"
+        },
+        {
+          "chunk_id": "baa3757443892222",
+          "filename": "sample_6.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q007 What is the transaction limit on a Minimum KYC account? (Security case 7)"
+        },
+        {
+          "chunk_id": "cc4be565b34c318e",
+          "filename": "sample_5.pdf",
+          "section": "2.2",
+          "start": 2,
+          "end": 2,
+          "heading": "Employment and Monthly Income Thresholds"
+        },
+        {
+          "chunk_id": "9df9004435cd85d3",
+          "filename": "sample_5.pdf",
+          "section": "2.3",
+          "start": 2,
+          "end": 2,
+          "heading": "Bureau Credit Score and Repayment History"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "6a8bdaee298c7413",
+          "filename": "sample_6.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 1,
+          "heading": "Customer Identification and KYC Tiers"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 36,
+      "question": "Is an Indian passport an accepted OVD?",
+      "targets": [
+        {
+          "document_id": "sample_6",
+          "section_number": "2",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "3a36417a5a388e0b",
+          "filename": "sample_6.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Officially Valid Documents (OVD) Accepted"
+        },
+        {
+          "chunk_id": "2bd683497dec45e4",
+          "filename": "sample_6.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q006 What Officially Valid Documents (OVD) are accepted for KYC? (Security case 6)"
+        },
+        {
+          "chunk_id": "07ace6f41b1a80b1",
+          "filename": "sample_6.pdf",
+          "section": "11",
+          "start": 4,
+          "end": 4,
+          "heading": "Information Security Architecture & Telemetry Standards 11"
+        },
+        {
+          "chunk_id": "e3c82c80b1d515ae",
+          "filename": "sample_6.pdf",
+          "section": "8",
+          "start": 3,
+          "end": 3,
+          "heading": "Information Security Architecture & Telemetry Standards 8"
+        },
+        {
+          "chunk_id": "500b4e3c882bf6ff",
+          "filename": "sample_6.pdf",
+          "section": "9",
+          "start": 3,
+          "end": 3,
+          "heading": "Information Security Architecture & Telemetry Standards 9"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "3a36417a5a388e0b",
+          "filename": "sample_6.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Officially Valid Documents (OVD) Accepted"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 37,
+      "question": "Video KYC operating hours?",
+      "targets": [
+        {
+          "document_id": "sample_6",
+          "section_number": "3",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "02fe51aebb41973b",
+          "filename": "sample_6.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Video KYC Process, Timings, and Prerequisites"
+        },
+        {
+          "chunk_id": "6a8bdaee298c7413",
+          "filename": "sample_6.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 1,
+          "heading": "Customer Identification and KYC Tiers"
+        },
+        {
+          "chunk_id": "8c4247542ac73aca",
+          "filename": "sample_6.pdf",
+          "section": "23",
+          "start": 8,
+          "end": 8,
+          "heading": "Q002 What are the operating hours for Video KYC agents? (Security case 2)"
+        },
+        {
+          "chunk_id": "e5cd10b79cf95524",
+          "filename": "sample_6.pdf",
+          "section": "4",
+          "start": 2,
+          "end": 2,
+          "heading": "Account Inactivity, Dormancy, and Reactivation"
+        },
+        {
+          "chunk_id": "5a308d217b700e39",
+          "filename": "sample_6.pdf",
+          "section": "7",
+          "start": 2,
+          "end": 3,
+          "heading": "Information Security Architecture & Telemetry Standards 7"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "02fe51aebb41973b",
+          "filename": "sample_6.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Video KYC Process, Timings, and Prerequisites"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 38,
+      "question": "Can I use PAN photocopies for video KYC?",
+      "targets": [
+        {
+          "document_id": "sample_6",
+          "section_number": "3",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "02fe51aebb41973b",
+          "filename": "sample_6.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Video KYC Process, Timings, and Prerequisites"
+        },
+        {
+          "chunk_id": "6a8bdaee298c7413",
+          "filename": "sample_6.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 1,
+          "heading": "Customer Identification and KYC Tiers"
+        },
+        {
+          "chunk_id": "97ec914ad4c33100",
+          "filename": "sample_6.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q008 Can I complete Video KYC using a scanned soft copy of my PAN card? (Security case 8)"
+        },
+        {
+          "chunk_id": "3a36417a5a388e0b",
+          "filename": "sample_6.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Officially Valid Documents (OVD) Accepted"
+        },
+        {
+          "chunk_id": "e5cd10b79cf95524",
+          "filename": "sample_6.pdf",
+          "section": "4",
+          "start": 2,
+          "end": 2,
+          "heading": "Account Inactivity, Dormancy, and Reactivation"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "02fe51aebb41973b",
+          "filename": "sample_6.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Video KYC Process, Timings, and Prerequisites"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 39,
+      "question": "Is GPS needed during video KYC?",
+      "targets": [
+        {
+          "document_id": "sample_6",
+          "section_number": "3",
+          "page": 2
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "02fe51aebb41973b",
+          "filename": "sample_6.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Video KYC Process, Timings, and Prerequisites"
+        },
+        {
+          "chunk_id": "6a8bdaee298c7413",
+          "filename": "sample_6.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 1,
+          "heading": "Customer Identification and KYC Tiers"
+        },
+        {
+          "chunk_id": "e5cd10b79cf95524",
+          "filename": "sample_6.pdf",
+          "section": "4",
+          "start": 2,
+          "end": 2,
+          "heading": "Account Inactivity, Dormancy, and Reactivation"
+        },
+        {
+          "chunk_id": "496fd79c53c02e6a",
+          "filename": "sample_6.pdf",
+          "section": "23",
+          "start": 8,
+          "end": 8,
+          "heading": "Q001 What documents are required to complete Video KYC verification? (Security case 1)"
+        },
+        {
+          "chunk_id": "3a36417a5a388e0b",
+          "filename": "sample_6.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Officially Valid Documents (OVD) Accepted"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "02fe51aebb41973b",
+          "filename": "sample_6.pdf",
+          "section": "3",
+          "start": 2,
+          "end": 2,
+          "heading": "Video KYC Process, Timings, and Prerequisites"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    },
+    {
+      "id": 40,
+      "question": "Premature FD penalty and UPI limit after PIN reset?",
+      "targets": [
+        {
+          "document_id": "sample_1",
+          "section_number": "2",
+          "page": 2
+        },
+        {
+          "document_id": "sample_2",
+          "section_number": "1",
+          "page": 1
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "703653daa447800c",
+          "filename": "sample_1.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Premature Liquidation and Penalties"
+        },
+        {
+          "chunk_id": "a028daaf201a5286",
+          "filename": "sample_2.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 1,
+          "heading": "UPI Limits and 24-Hour Security Cooling Period"
+        },
+        {
+          "chunk_id": "ac7db69d2fc18870",
+          "filename": "sample_2.pdf",
+          "section": "23",
+          "start": 9,
+          "end": 9,
+          "heading": "Q003 What is the UPI transfer limit during the first 24 hours of resetting my PIN? (Payment incident case 3)"
+        },
+        {
+          "chunk_id": "b8dd341ea3f2f29d",
+          "filename": "sample_1.pdf",
+          "section": "23",
+          "start": 8,
+          "end": 8,
+          "heading": "Q002 What penalty is charged if I break my Fixed Deposit before maturity? (Wealth product query 2)"
+        },
+        {
+          "chunk_id": "7df6440533593d90",
+          "filename": "sample_2.pdf",
+          "section": "19",
+          "start": 8,
+          "end": 8,
+          "heading": "Payment Gateway Mechanics & Settlement Standards 19"
+        }
+      ],
+      "selected": [
+        {
+          "chunk_id": "703653daa447800c",
+          "filename": "sample_1.pdf",
+          "section": "2",
+          "start": 2,
+          "end": 2,
+          "heading": "Premature Liquidation and Penalties"
+        },
+        {
+          "chunk_id": "a028daaf201a5286",
+          "filename": "sample_2.pdf",
+          "section": "1",
+          "start": 1,
+          "end": 1,
+          "heading": "UPI Limits and 24-Hour Security Cooling Period"
+        }
+      ],
+      "exact": true,
+      "coverage": true
+    }
+  ]
+}

@@ -77,10 +77,19 @@ def verify_surcharge(answer, selected, hits):
     if not match:
         return selected
     rate = Decimal(match[1])
-    def matches(line):
-        return ('%',rate) in numbers(line) and re.search(r'%\s*(?:plus|\+)\s*GST\b',line,re.I)
-    if any(matches(line) for r in selected for line in r['text'].splitlines()):
+    if any(tax_line(line,rate) for r in selected for line in r['text'].splitlines()):
         return selected
+    table = fee_table(rate,selected,hits)
+    if not table:
+        raise ValueError('Unverified surcharge')
+    return selected if table in selected else selected+[table]
+
+
+def tax_line(line,rate):
+    return ('%',rate) in numbers(line) and re.search(r'%\s*(?:plus|\+)\s*GST\b',line,re.I)
+
+
+def fee_table(rate,selected,hits):
     # Use only a retrieved table whose column and row both identify the charge.
     for primary in selected:
         title = primary.get('section_title','')
@@ -99,9 +108,9 @@ def verify_surcharge(answer, selected, hits):
                     continue
                 columns = [x for x in rows if re.fullmatch(r'FinBase \w+',x)]
                 pos = rows.index(label)+1+columns.index(tier[0])
-                if pos<len(rows) and matches(rows[pos]):
-                    return selected+[table]
-    raise ValueError('Unverified surcharge')
+                if pos<len(rows) and tax_line(rows[pos],rate):
+                    return table
+    return None
 
 
 FORECLOSURE = re.compile(r'\b(?:foreclos\w*|forclos\w*|early payoff)\b', re.I)

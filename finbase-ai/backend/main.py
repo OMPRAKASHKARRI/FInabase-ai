@@ -5,10 +5,11 @@ from uuid import UUID, uuid4
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, FileResponse
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, ConfigDict, field_validator
 from typing import Annotated
 from indexer import ROOT, DATA
-from rag import store, resolve, search, respond
+from rag import store, resolve, search, respond, metadata
+from evidence import preview_page
 
 
 @asynccontextmanager
@@ -46,10 +47,23 @@ app.add_middleware(CORSMiddleware,allow_origins=os.getenv('CORS_ORIGINS','http:/
 Question = Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=800)]
 
 
+class PriorTurn(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    question: Question
+    chunk_ids: list[Annotated[str,StringConstraints(pattern='^[0-9a-f]{16}$')]] = Field(min_length=1,max_length=5)
+
+    @field_validator('chunk_ids')
+    @classmethod
+    def known(cls,ids):
+        if len(set(ids))!=len(ids) or any(i not in metadata() for i in ids):
+            raise ValueError('Invalid history references')
+        return ids
+
+
 class Chat(BaseModel):
     question: Question
     session_id: UUID = Field(default_factory=uuid4)
-    history: list[Question] = Field(default_factory=list,max_length=4)
+    history: list[Question | PriorTurn] = Field(default_factory=list,max_length=4)
 
 
 class Source(BaseModel):
@@ -61,6 +75,7 @@ class Source(BaseModel):
     section_title: str
     page_number: int
     page_end: int
+    preview_page: int
     excerpt: str
     relevance_score: float
 
@@ -108,6 +123,14 @@ def evaluation():
 def chat(body:Chat):
     start = time.perf_counter()
     q = resolve(body.question,body.history)
-    answer,sources,mode = respond(q,search(q),current_question=body.question)
+    hits = search(q)
+    middle = time.perf_counter()
+    audit = {}
+    answer,sources,mode = respond(q,hits,current_question=body.question,audit=audit)
+    sources = [dict(r,preview_page=preview_page(r,answer,body.question)) for r in sources]
+    logging.getLogger('uvicorn.error').info(json.dumps(dict(
+        retrieval_ms=round(1000*(middle-start)),generation_ms=round(1000*(time.perf_counter()-middle)),
+        retrieval_mode='hybrid',selected_ids=[r['chunk_id'] for r in sources],
+        retry_count=max(0,audit.get('attempts',0)-1),failure=audit.get('error'),response_mode=mode)))
     return dict(answer=answer,sources=sources,session_id=body.session_id,mode=mode,
                 grounded=bool(sources),response_time_ms=round((time.perf_counter()-start)*1000))

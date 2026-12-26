@@ -1,59 +1,26 @@
-# FinBase AI ARTH final audit
+# Final audit · FinBase AI
 
-**25 December 2026 · Local verification complete with limitations.** The project is ready for a supervised demonstration. Public release and submission are pending. No GitHub push or deployment was performed.
+**Ready for a supervised local demonstration with limitations.** The working tree retains the original architecture, visual layout, six source documents, annotated benchmark and scoring rules. Git ignores the local credential file. No credentials were changed, no files were published and no remote deployment was started.
 
-## Changes verified
+## What changed
 
-- Parsed the lockout, rate change and outstanding-principal rates from the complete foreclosure clause on page 3, §6.2. An elapsed duration can be repeated in an answer. Quoting a fee in a question does not authorize that fee. A test changes the source rates and cutoff to verify the parser uses evidence.
-- Checked 3, 6, 12, 18, 23, 24 and 30 completed months. During the initial six months full foreclosure is prohibited. From six completed months until 24 completed months the charge is 3% of outstanding principal. From 24 completed months it is 1.5%. Regression tests distinguish the sixth and 24th months from completion.
-- Added a passage-level check for co-occurring terms and product modifiers. The mortgage refinance false positive now abstains. Agricultural loan exclusions remain retrievable.
-- Kept history scoped to the current conversation, cleared stale context on abstention and separated the latest question from earlier topics. Ambiguous follow-ups without a topic ask for clarification.
-- Updated the configurable Groq model to openai/gpt-oss-120b after the prior model returned HTTP 404. The existing local key was preserved. The ZIP contains example configuration only.
-- Kept the frontend layout and styling. Updated evaluation labels, mode counts and conversation history handling.
+- **Context.** A restricted word-list test lost product context when a follow-up introduced new wording. The frontend now sends bounded user turns with opaque source IDs. FastAPI checks those IDs, looks up the authoritative metadata, then combines product, lexical, semantic and time-unit signals. A new subject can stand alone. A vague question with no usable anchor requests clarification. Old chat history is still readable.
+- **Citations.** Four baseline misses involved FAQs. A fifth involved valid evidence for a tax qualification. A separate evidence selector checks product names, tier, single-line overlap and unique claims. It preserves supplemental evidence and worked examples. The source preview chooses the best matching page in the verified range.
+- **Reliability.** Strict JSON schema and numerical validation, short bounded retries, Retry-After handling, narrow source fallback and content-free structured diagnostics protect the response path. Provider failures and skipped cases receive no generation credit. Interrupted evaluations can resume while rechecking stored citations.
+- **Frontend.** The block-bodied scroll effect and interrupted-turn recovery are preserved. A DOM test exercises a promise-returning scroll method, all six categories, local history, topic changes and PDF anchors. No visual redesign was made.
 
-## Local verification
+## Verification
+129 automated tests passed and none failed. All original 71 backend tests remain. Hybrid MRR was 0.9289 and Hit@5 was 100%. The separate conversation suite returned the expected evidence for 49/49 supported messages and rejected 4/4 unsupported messages. The provider-independent candidate check matched 33/34 exact citation sets and covered all target locations. This does not certify 95% end-to-end generated citation accuracy.
 
-|Check|Result|
-|---|---|
-|Original corpus and forced ingestion|6 unchanged PDFs, 152 pages, 270 vectors of dimension 384|
-|Python compilation|Passed|
-|Backend pytest|71 passed, one Starlette TestClient deprecation warning about httpx|
-|Frontend tests|4 passed|
-|ESLint and Vite production build|Passed|
-|Loopback Uvicorn|Swagger, health, stats, document list, metadata, PDF and report endpoints returned 200|
-|Chat smoke tests with generation disabled|Correct top clause at all seven durations, unsupported abstention, clarification and empty-input rejection|
-|Live Groq evaluation|Completed with generated answers, excerpt fallbacks and abstentions recorded separately|
+See [test report](docs/FINAL_TEST_REPORT.md), [methodology](docs/EVALUATION.md), [conversation behavior](docs/CONVERSATION_MEMORY.md), [citation cases](docs/CITATION_ANALYSIS.md) and [commands](docs/TESTING.md).
 
-## Before and after
-The same 34 supported and four negative test questions were used. The mortgage case was known in advance. This is a regression comparison with a small negative sample.
+## Remaining limitations
+- The live Groq comparison is incomplete. Seventeen original supported cases generated answers, one returned an excerpt and sixteen were skipped after provider throttling. The four unsupported cases abstained. The separate conversational evaluation had no available generation quota. Do not quote the candidate score as production citation accuracy.
+- Case 16 includes a valid extra source for GST. Sixteen of the seventeen generated answers exactly matched the targets. All seventeen covered the expected locations. The subset is too small and incomplete for comparison with the full original run.
+- Browser automation was unavailable. DOM tests passed the blank-screen regression including all six category cards. Check native browser rendering, clipboard, mobile layout and PDF navigation manually.
+- Topic routing, claim support, source selection and automatic grading remain heuristic. The local browser history is not confidential on a shared device. Before scaling, add access control, distributed rate limits and quota monitoring.
 
-|Hybrid metric|Original|Final full run|
-|---|---:|---:|
-|Hit@1|88.24%|88.24%|
-|Hit@3|97.06%|97.06%|
-|Hit@5|100%|100%|
-|MRR|0.9289|0.9289|
-|Negative rejection|75%|100%|
-|Answer correctness|Unevaluated|32/34|
-|Exact citation match and coverage|Unevaluated|26/34 each|
-|Groundedness heuristic|Unevaluated|32/34|
-|Numerical correctness|Unevaluated|25/26|
-|Policy condition checks|Unevaluated|7/7|
-|Safety proxy|Unevaluated|36/38|
-
-The first completed Groq run had 12/34 exact citation matches and 3/5 foreclosure passes. The final full run had 26/34 exact matches and 5/5 foreclosure passes. Both runs returned 32 generated answers, two excerpts and four abstentions. The final run used 41 requests including retries. The seven-condition measure adds two checks to the first run's five. Do not compare those denominators directly.
-
-## Exceptions and follow-up verification
-
-The final full run rejected outputs on cases 2 and 23. Six generated responses used alternative FAQ locations (15, 20, 26, 37, 38 and 40), counted as exact citation failures. Human review found that case 16 needed a fee-table citation for the additional GST detail even though it passed the annotated location check.
-
-Two final changes accept a monetary zero for explicit zero-fee service wording and require supporting evidence for a percentage plus GST, including a matching card tier and fee row when adding a table. Replaying the 32 captured generated answers passed validation and added one supporting source on case 16. A separate three-question Groq retest returned generated answers for 16 and 23. Case 2, the extra senior-citizen FD rate, still returned a labeled excerpt after an invalid output. The exact rejected content was not logged. Do not substitute those retests into the full-run counts.
-
-See [evaluation details](docs/EVALUATION.md), [full run](evaluation/results/generation.json) and [targeted retest](evaluation/results/targeted-retest.json). Reports separate retrieval success from generation. Deterministic checks can miss incorrect associations, unsupported language and omitted conditions. They cannot certify financial correctness.
-
-## Remaining manual steps
-
-1. Start both services using [the README](README.md). Keep the local backend/.env private. In a fresh extraction supply GROQ_API_KEY to enable generation.
-2. Check the senior-citizen FD fallback and review alternate FAQ citations against their original pages. Try the loan sequence and a topic switch. Verify desktop and phone layouts, dark mode, history, retry, copy and PDF links.
-3. Before a public release, confirm PDF distribution rights, test Docker and hosting memory, and verify provider access, public URLs and CORS. Those environments were not tested here.
-4. When publishing is authorized, push the repository, deploy the services, record the five-minute demonstration and submit the repository, live application, API documentation and video links.
+## Handoff
+1. Follow [the local commands](docs/TESTING.md). Keep the existing private backend environment file.
+2. When provider quota allows, run the original evaluation with --generate --resume, then the separate conversation evaluation with --generate. For an independent run after a prompt or dataset change, archive results and rerun without --resume.
+3. Confirm all source exceptions and native UI checks before any release. Publishing, cloud testing, recording and submission were outside this run.

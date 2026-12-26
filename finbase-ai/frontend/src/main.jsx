@@ -1,4 +1,4 @@
-import {historyFor} from './history.js'
+import {requestAnswer,restoreChats} from './history.js'
 import React,{useState as state,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import axios from 'axios'
@@ -16,7 +16,7 @@ const topics=[
  [Banknote,'Personal loans','What are the personal loan foreclosure charges?'],
  [ShieldCheck,'KYC & security','When are video KYC agents available?']]
 const fresh=()=>({id:crypto.randomUUID(),title:'New chat',turns:[]})
-const pdf=(r)=>api.defaults.baseURL+'/documents/'+r.document_id+'?pdf=true#page='+(r.page_number||1)
+const pdf=(r)=>api.defaults.baseURL+'/documents/'+r.document_id+'?pdf=true#page='+(r.preview_page||r.page_number||1)
 
 function Evidence({r}){
  return <details><summary>{r.filename} · §{r.section_number} · p. {r.page_number}–{r.page_end} · cosine {r.relevance_score}</summary>
@@ -39,7 +39,7 @@ function Evaluation({report}){
 }
 
 function App(){
- const [chats,save]=state(()=>JSON.parse(localStorage.chats||'null')||[fresh()])
+ const [chats,save]=state(()=>restoreChats(localStorage.chats,fresh))
  const [id,select]=state(chats[0].id), [page,setPage]=state('Chat'), [q,type]=state(''), [search,filter]=state('')
  const [dark,toggle]=state(localStorage.theme==='dark'), [open,show]=state(false),[busy,wait]=state(false)
  const [docs,load]=state([]),[report,result]=state({}),[health,status]=state(null),[term,find]=state(''),[copied,mark]=state('')
@@ -53,7 +53,10 @@ function App(){
    return ()=>clearInterval(timer)
  },[])
  useEffect(()=>{if(health){api.get('/documents').then(r=>load(r.data)).catch(()=>load([]));api.get('/evaluation/results').then(r=>result(r.data)).catch(()=>result({}))}},[health])
- useEffect(()=>end.current?.scrollIntoView({behavior:'smooth'}),[chats,busy,page,id])
+ useEffect(()=>{
+   // React expects an optional cleanup function, never a scroll promise.
+   end.current?.scrollIntoView({behavior:'smooth'})
+ },[chats,busy,page,id])
  function go(p){setPage(p);show(false)}
  function change(c){select(c.id);go('Chat');type('')}
  function create(){const c=fresh();save([c,...chats]);change(c)}
@@ -67,8 +70,7 @@ function App(){
   wait(true);type('')
   patch({title:chat.title==='New chat'?question.slice(0,44):chat.title,turns:[...prev,turn]})
   try{
-   const history=historyFor(prev)
-   const {data}=await api.post('/chat',{question,history,session_id:id})
+   const {data}=await requestAnswer(api,question,id,prev)
    patch({turns:[...prev,{question,...data}]})
   }catch(e){patch({turns:[...prev,{question,error:e.response?.status===429?'Rate limited. Retry in a minute.':'Could not reach support. Please retry.'}]})}
   finally{wait(false)}
