@@ -152,3 +152,76 @@ def test_cooldown_api(monkeypatch,caplog):
     assert entry['request_id'] and entry['failure']=='rate_limit'
     assert entry['cooldown_seconds']==result['retry_after']
     assert VIDEO not in caplog.text and 'private-provider-token' not in caplog.text
+
+
+CONFIRM = FD+'\nIs that correct?'
+CORRECTION = ('No. The highest listed fixed deposit rate is 8.00% per annum '
+              'for eligible senior citizens, depending on tenure.')
+
+
+@pytest.fixture(scope='module')
+def fd_table():
+    return shortlist(CONFIRM,rag.search(CONFIRM))
+
+
+@pytest.mark.parametrize('rate',['25','15','30','8.01','27.50','99'])
+def test_fd_false_assumptions(rate,fd_table):
+    question = CONFIRM.replace('25%',rate+'%')
+    def accepted(answer):
+        return supported_numbers(answer,question,fd_table)
+    assert accepted(CORRECTION)
+    assert accepted(f'No, FinBase does not offer a {rate}% interest rate on fixed deposits.')
+    assert accepted(f'No. {rate}% is not a listed FD rate.')
+    assert not accepted(f'No, FinBase offers {rate}% interest.')
+    assert not accepted(f'FinBase does not offer {rate}%, but offers {rate}%.')
+    assert not accepted(f'FinBase does not offer {rate}% except for senior citizens.')
+
+
+@pytest.mark.parametrize('answer,valid',[
+    (CORRECTION,True),
+    ('No. FinBase does **not** offer 25% interest on fixed deposits. '
+     'For 1 year to less than 2 years, regular customers get 7.50% and senior citizens get 8.00%.',True),
+    ('FinBase does not offer an interest rate of 25 percent on FDs.',True),
+    ('FinBase does not offer 25% FD interest. It pays 15%.',False),
+    ('No. FinBase offers 25%–30% on deposits.',False),
+    ('FinBase does not offer 25% interest on loans.',False),
+    ('FinBase does not offer an 8% interest rate on fixed deposits.',False),
+    ('8.00% is not a listed FD rate.',False),
+    ('An FD pays 8.001% per annum.',False),
+    ('The highest listed regular FD rate is 8.00%.',False),
+    ('Eligible senior citizens (aged 60+) can earn 8 per cent.',True),
+    ('Senior citizens (60\u202f+\u202fyears) receive an additional 0.50% p.a.',True),
+    ('Senior citizens aged 55 years earn 8%.',False),
+    ('Senior citizens aged 2 years earn 8%.',False),
+    ('An FD for 60 years earns 8%.',False),
+    ('FD tenures include 7–180 days.',True),
+    ('FD tenures include 7–182 days.',False),
+    ('Listed FD rates range from 5.50–8.00%.',True),
+    ('Listed FD rates range from 4.50–8.00%.',False),
+])
+def test_fd_validation(answer,valid,fd_table):
+    data = dict(answer=answer,ids=[fd_table[0]['chunk_id']])
+    if valid:
+        assert rag.validate(data,fd_table,CONFIRM)[0]==answer
+    else:
+        with pytest.raises(rag.Rejection,match='unsupported_numerical_claim'):
+            rag.validate(data,fd_table,CONFIRM)
+
+
+def test_fd_retry_omits_assumption(monkeypatch,fd_table):
+    prompts = []
+    def post(url,**kw):
+        prompts.append(kw['json']['messages'][0]['content'])
+        reply = dict(answer='FinBase offers 25%.' if len(prompts)==1 else CORRECTION,
+                     ids=[fd_table[0]['chunk_id']])
+        content = json.dumps(reply)
+        return httpx.Response(200,request=httpx.Request('POST',url),
+                              json={'choices':[{'message':{'content':content}}]})
+    monkeypatch.setenv('GROQ_API_KEY','test')
+    monkeypatch.setattr(rag.httpx,'post',post)
+    monkeypatch.setattr(rag.time,'sleep',lambda _:None)
+    result = main.chat(main.Chat(question=CONFIRM))
+    assert result['mode']=='rag' and result['answer']==CORRECTION
+    assert len(prompts)==2 and 'Never quote the disputed' in prompts[0]
+    assert 'Omit every unsupported number' in prompts[1]
+    assert '25%' not in prompts[1]

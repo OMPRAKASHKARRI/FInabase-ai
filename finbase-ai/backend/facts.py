@@ -7,7 +7,7 @@ NUMBER = re.compile(
     r'(?<![\w.])(?P<prefix>₹\s*|rs\.?\s*|inr\s*|T\s*\+\s*)?'
     r'(?P<value>-?(?:\d+(?:,\d{2,3})*(?:\.\d+)?(?::\d\d)?|\.\d+))'
     r'(?:\s*(?:-(?=[a-z]))?(?P<unit>%|percent(?:age)?\b|rupees?\b|am\b|pm\b|'
-    r'(?:business |working |calendar )?days?\b|months?\b|years?\b|hours?\b|lakh[s]?\b))?',
+    r'years? of age\b|(?:business |working |calendar )?days?\b|months?\b|years?\b|hours?\b|lakh[s]?\b))?',
     re.I,
 )
 
@@ -19,13 +19,33 @@ WORD_VALUE = re.compile(r'\b('+'|'.join(VALUES)+r')(?:[ -]('+'|'.join(CARDINALS[
                         r'))?(?=[ -]*(?:%|(?:percent|rupee|lakh|month|year|hour|day|business day|calendar day|working day)s?\b))',re.I)
 
 
+# Expand a shared unit without dropping a range endpoint or treating its dash
+# as a minus sign. A standalone negative value must retain its sign.
+RANGE = re.compile(
+    r'(?<![\w.])(\d+(?:\.\d+)?)\s*(%|years?|months?|days?)?\s*'
+    r'(?:[-–—]|\bto\b)\s*(<|less than\s+)?(\d+(?:\.\d+)?)\s*'
+    r'(%|years?\b|months?\b|days?\b)',re.I)
+
+
 def normalize(text):
     def replace(m):
         first = VALUES[m[1].lower()]
         if m[2] and first < 20:
             return m[0]
         return str(first + VALUES.get((m[2] or '').lower(),0))
-    return WORD_VALUE.sub(replace,text.replace('−','-').replace('‑','-').replace('‐','-'))
+    text = text.replace('−','-').replace('‑','-').replace('‐','-').replace('**','')
+    text = re.sub(r'\bper\s+cent\b','percent',text,flags=re.I)
+    text = re.sub(r'(?<=\d)\s*yrs?\b',' years',text,flags=re.I)
+    text = WORD_VALUE.sub(replace,text)
+    # Eligibility ages and investment durations cannot substitute for each other.
+    text = re.sub(r'\b(?:age(?:d| of)?\s+)?(\d+)(?:\s*\+\s*(?:yrs?|years?)\b|\+(?=\s*(?:[),.;]|$)))',
+                  r'\1 years of age',text,flags=re.I)
+    text = re.sub(r'\b(?:aged?|age of)\s+(\d+)(?!\s*(?:%|years? of age))(?:\s+years?)?\b',
+                  r'\1 years of age',text,flags=re.I)
+    text = re.sub(r'\b(\d+)\s+years?(?=\s+(?:or older|and older|and above))',
+                  r'\1 years of age',text,flags=re.I)
+    text = re.sub(r'(?<=\d)\s*percent\b','%',text,flags=re.I)
+    return RANGE.sub(lambda m:f'{m[1]} {m[2] or m[5]} to {m[3] or ""}{m[4]} {m[5]}',text)
 
 
 def numbers(text):
@@ -41,6 +61,8 @@ def numbers(text):
         value = Decimal(value)
         if (m['prefix'] or '').lower().startswith('t'):
             unit = 'T+'
+        elif unit.endswith(' of age'):
+            unit = 'age'
         elif unit.startswith('percent'):
             unit = '%'
         elif unit == 'lakh':
@@ -73,17 +95,31 @@ def cooling_limit(refs):
                 return next(iter(numbers(m[1])))
 
 
-def rejected(clause, match, fact, query, refs):
+# Match the entire clause, including the object of the denial. A leading
+# "No" alone, a hypothetical, or an additional assertion never qualifies.
+FD_DENIAL = re.compile(
+    r'(?:no[,\s]+)?(?:'
+    r'finbase (?:does not|doesn[’\x27]t) (?:offer|pay|provide) (?:a |an )?'
+    r'(?:(?:interest )?rate of )?#'
+    r'(?: (?:fd |fixed[- ]deposit )?(?:interest(?: rate)?|rate))?'
+    r'(?: (?:on|for) (?:its )?(?:fixed[- ]deposits?|fds?))?'
+    r'|(?:a |the )?#(?: (?:fd |fixed[- ]deposit )?(?:interest(?: rate)?|rate))? '
+    r'is (?:not (?:a listed fd rate|correct|offered|available|listed)|incorrect)'
+    r'(?: by finbase)?(?: (?:on|for) (?:fixed[- ]deposits?|fds?))?)'
+)
+
+
+def claim_template(clause, match):
+    masked = clause[:match.start()]+'#'+clause[match.end():]
+    return ' '.join(masked.strip(' .!').lower().split())
+
+
+def rejected_limit(clause, match, fact, query, limit):
     # Require a complete, narrowly scoped denial and a conflicting positive rule.
     if fact not in numbers(query):
         return False
-    template = (clause[:match.start()]+'#'+clause[match.end():]).strip(' .!').lower()
-    if fact[0]=='%' and re.search(r'\b(?:fds?|fixed deposits?)\b',query,re.I):
-        rates = list(deposit_rates(refs))
-        return bool(rates and fact[1]>max(max(pair) for pair in rates) and re.fullmatch(
-            r'(?:no,\s*)?finbase does not offer #(?: (?:fd |fixed deposit )?interest(?: on fixed deposits?)?)?',template))
+    template = claim_template(clause,match)
     if fact[0]=='money' and re.search(r'\bUPI\b',query,re.I) and re.search(r'reset',query,re.I):
-        limit = cooling_limit(refs)
         return bool(limit and fact!=limit and re.fullmatch(
             r'(?:no,\s*)?(?:the )?immediate upi limit is not #',template))
     return False
@@ -92,7 +128,8 @@ def rejected(clause, match, fact, query, refs):
 def supported_numbers(answer, query, refs):
     evidence = numbers('\n'.join(r['text'] for r in refs))
     inputs = numbers(query)
-    rates = list(deposit_rates(refs)) if re.search(r'\bfds?\b|fixed deposits?',query+' '+answer,re.I) else []
+    fd_query = re.search(r'\b(?:fds?|fixed[- ]deposits?)\b',query,re.I)
+    rates = list(deposit_rates(refs)) if fd_query or re.search(r'\bfds?\b|fixed deposit',answer,re.I) else []
     listed = {value for pair in rates for value in pair}
     text = re.sub(r'\bRs\.(?=\s*\d)','Rs ',normalize(answer),flags=re.I)
     for clause in re.split(r'[;\n!?]|\.(?!\d)|,?\s+(?:but|and|however|so)\s+',text,flags=re.I):
@@ -101,11 +138,16 @@ def supported_numbers(answer, query, refs):
             unit,value = fact
             prefix = clause[:m.start()].lower()
             if unit=='%' and rates:
-                denied = re.search(r'\b(?:does not offer|is not|never offers?)\s*$',prefix)
-                if denied or value>max(listed):
-                    if not rejected(clause,m,fact,query,refs):
+                # The same denial grammar must reject denials of listed rates.
+                if FD_DENIAL.fullmatch(claim_template(clause,m)):
+                    if not fd_query or fact not in inputs or value<=max(listed):
                         return False
                     continue
+                if value>max(listed):
+                    return False
+                denied = re.search(r'\b(?:does not offer|is not|never offers?)\s*$',prefix)
+                if denied:
+                    return False
                 if re.search(r'highest|max(?:imum)?\b',prefix):
                     column = 0 if 'regular' in prefix else 1
                     if value!=max(pair[column] for pair in rates):
@@ -115,7 +157,7 @@ def supported_numbers(answer, query, refs):
                 if not limit:
                     return False
                 if fact!=limit:
-                    if not rejected(clause,m,fact,query,refs):
+                    if not rejected_limit(clause,m,fact,query,limit):
                         return False
                 elif re.search(r'\bnot\s*$',prefix):
                     return False
@@ -131,8 +173,7 @@ def supported_numbers(answer, query, refs):
                     continue
             if unit=='day' and any(u.endswith(' day') and v==value for u,v in evidence):
                 continue
-            if not rejected(clause,m,fact,query,refs):
-                return False
+            return False
     return True
 
 

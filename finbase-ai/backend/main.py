@@ -128,6 +128,7 @@ SINGLE = 'Please ask one question at a time so I can match each answer to the ri
 
 def split_questions(text):
     # Keep a premise with a short confirmation question, but split product switches.
+    text = re.sub(r'(?<!\?)[ \t]*\r?\n[ \t]*(?=is (?:that|this|it) (?:true|correct)\??$)',' ',text,flags=re.I)
     parts = []
     for group in re.split(r'(?<=\?)\s*|[;\n]+',text):
         sentences = re.split(r'(?<=\.)\s+(?=[A-Z])',group.strip())
