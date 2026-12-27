@@ -98,10 +98,10 @@ def exercise(live=False):
             if audit.get('attempts'):
                 pause_until = time.monotonic()+max(7,float(os.getenv('EVAL_INTERVAL_SECONDS','10')))
             delay = audit.get('retry_after',0)
-            if audit.get('error')=='rate_limit':
+            if audit.get('error') in {'rate_limit','cooldown_active'}:
                 pause_until = max(pause_until,time.monotonic()+delay+1)
                 blocked = delay>65
-            if audit.get('error') in {'http_400','http_401','http_403','http_404','network'}:
+            if audit.get('permanent') or audit.get('error') in {'http_400','http_401','http_403','http_404','network','network_error'}:
                 blocked = True
         trace.update(attempts=audit.get('attempts',0),failure=audit.get('error'),
                      retry_after=audit.get('retry_after'))

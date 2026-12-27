@@ -1,4 +1,4 @@
-import os, json, logging, time
+import re, os, json, logging, time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from uuid import UUID, uuid4
@@ -9,7 +9,9 @@ from pydantic import BaseModel, Field, StringConstraints, ConfigDict, field_vali
 from typing import Annotated
 from indexer import ROOT, DATA
 from rag import store, resolve, search, respond, metadata
-from evidence import preview_page
+from evidence import preview_page, shortlist
+from context import products
+import rag
 
 
 @asynccontextmanager
@@ -87,6 +89,8 @@ class Reply(BaseModel):
     response_time_ms: int
     grounded: bool
     mode: str
+    retry_after: float | None = None
+    part_sources: list[str | None] = Field(default_factory=list)
 
 
 @app.get('/api/health')
@@ -119,18 +123,80 @@ def evaluation():
     return json.loads(file.read_text()) if file.exists() else {}
 
 
+SINGLE = 'Please ask one question at a time so I can match each answer to the right policy.'
+
+
+def split_questions(text):
+    # Keep a premise with a short confirmation question, but split product switches.
+    parts = []
+    for group in re.split(r'(?<=\?)\s*|[;\n]+',text):
+        sentences = re.split(r'(?<=\.)\s+(?=[A-Z])',group.strip())
+        pending = ''
+        for item in sentences:
+            if not item:
+                continue
+            if pending and products(item) and products(pending) and products(item).isdisjoint(products(pending)):
+                parts.append(pending)
+                pending = ''
+            pending = (pending+' '+item).strip()
+        if pending:
+            parts.append(pending)
+    if len(parts)>4 or any(re.search(r'\b(?:and|also|plus)\s+(?:can|how|what|when|is|are|does|do|will)\b',p,re.I)
+                           and len(products(p))>1 for p in parts):
+        return []
+    if len(parts)>1 and any(re.fullmatch(r'(?:is (?:that|this|it) (?:true|correct)|really)\??',p,re.I)
+                            for p in parts):
+        return []
+    return parts
+
+
+def excerpts(parts):
+    sources = {}
+    mapping = []
+    lines = []
+    for i,part in enumerate(parts,1):
+        q = resolve(part,[])
+        candidates = shortlist(q,search(q)) if q else []
+        row = candidates[0] if candidates else None
+        key = row['chunk_id'] if row else None
+        mapping.append(key)
+        if not row:
+            text = rag.FALLBACK
+        elif key in sources:
+            text = f'See the excerpt for question {mapping.index(key)+1}.'
+        else:
+            sources[key] = dict(row,preview_page=preview_page(row,row['text'],part))
+            text = row['text']
+        lines.append(f'Question {i}\n{text}')
+    if sum(map(len,lines))>12000:
+        return SINGLE,[],'clarification',[]
+    return '\n\n'.join(lines),list(sources.values()),'retrieval' if sources else 'abstention',mapping
+
+
 @app.post('/api/chat',response_model=Reply)
 def chat(body:Chat):
     start = time.perf_counter()
-    q = resolve(body.question,body.history)
-    hits = search(q)
-    middle = time.perf_counter()
     audit = {}
-    answer,sources,mode = respond(q,hits,current_question=body.question,audit=audit)
-    sources = [dict(r,preview_page=preview_page(r,answer,body.question)) for r in sources]
+    parts = split_questions(body.question)
+    mapping = []
+    if len(parts)==1:
+        q = resolve(body.question,body.history)
+        hits = search(q)
+        middle = time.perf_counter()
+        answer,sources,mode = respond(q,hits,current_question=body.question,audit=audit)
+    else:
+        answer,sources,mode,mapping = excerpts(parts) if parts else (SINGLE,[],'clarification',[])
+        if None in mapping:
+            audit['error']='insufficient_evidence'
+        middle = time.perf_counter()
+    end = time.perf_counter()
+    remaining = rag.cooldown.remaining() if audit.get('retry_after') else None
+    if not mapping:
+        sources = [dict(r,preview_page=preview_page(r,answer,body.question)) for r in sources]
     logging.getLogger('uvicorn.error').info(json.dumps(dict(
-        retrieval_ms=round(1000*(middle-start)),generation_ms=round(1000*(time.perf_counter()-middle)),
+        request_id=str(uuid4()),cooldown_seconds=remaining,
+        retrieval_ms=round(1000*(middle-start)),generation_ms=round(1000*(end-middle)),
         retrieval_mode='hybrid',selected_ids=[r['chunk_id'] for r in sources],
         retry_count=max(0,audit.get('attempts',0)-1),failure=audit.get('error'),response_mode=mode)))
-    return dict(answer=answer,sources=sources,session_id=body.session_id,mode=mode,
+    return dict(answer=answer,sources=sources,retry_after=remaining,part_sources=mapping,session_id=body.session_id,mode=mode,
                 grounded=bool(sources),response_time_ms=round((time.perf_counter()-start)*1000))

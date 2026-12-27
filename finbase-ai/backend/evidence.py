@@ -15,6 +15,26 @@ def tokens(s):
     return {w.removesuffix('s') for w in words(s) if w not in FILLER and w.isalpha()}
 
 
+def verification_intent(q):
+    if products(q)-{'KYC'} or re.search(r'dorman|reactivat|inactive|inactivity',q,re.I):
+        return ''
+    video = re.search(r'\b(?:kyc|video verification|video agents?)\b',q,re.I)
+    agents = re.search(r'(?:^|\b(?:are|the|when are|will|do)\s+)agents?\b',q,re.I)
+    if video or agents:
+        if re.search(r'when|hours?|timings?|available|availability|appointment|holiday|midnight|weekend|'
+                     r'(?:mon|tues|wednes|thurs|fri|satur|sun)day|\d\s*(?:am|pm)\b',q,re.I):
+            return 'Operating Hours'
+    if re.search(r'\bgps\b|geolocation|photocop\w*.*pan|pan.*photocop|documents?.*(?:ready|prepare)',q,re.I):
+        return 'Prerequisites'
+    return ''
+
+
+def verification_policy(q,r):
+    intent = verification_intent(q)
+    return (intent and 'video kyc' in r['section_title'].lower() and
+            intent.lower() in r['text'].lower() and not FAQ.match(r['section_title']))
+
+
 def quality(q,r,position):
     expanded = re.sub(r'\bfds?\b','fixed deposit',q.lower())
     topic = tokens(expanded)
@@ -49,6 +69,8 @@ def quality(q,r,position):
 def shortlist(q,hits):
     if not hits:
         return []
+    if verification_intent(q):
+        return [r for r in hits if verification_policy(q,r)][:1]
     if is_foreclosure(q) and (MONTHS.search(q) or re.search(r'charge|fee|rate|cost|penalty',q,re.I)):
         policy = schedule(hits)
         if policy:

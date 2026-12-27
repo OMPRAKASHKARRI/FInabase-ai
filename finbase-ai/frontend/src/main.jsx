@@ -18,9 +18,62 @@ const topics=[
 const fresh=()=>({id:crypto.randomUUID(),title:'New chat',turns:[]})
 const pdf=(r)=>api.defaults.baseURL+'/documents/'+r.document_id+'?pdf=true#page='+(r.preview_page||r.page_number||1)
 
-function Evidence({r}){
+function Excerpt({text}){
+ const blocks=[]
+ let rows=[]
+ function flush(){
+  if(!rows.length)return
+  blocks.push(<table key={blocks.length}><tbody>{rows.map((cells,i)=>
+   <tr key={i}>{cells.map((cell,j)=><td key={j}>{cell}</td>)}</tr>)}</tbody></table>)
+  rows=[]
+ }
+ for(const line of text.split('\n')){
+  if(line.includes('|')) rows.push(line.split('|').map(cell=>cell.trim()))
+  else{
+   flush()
+   blocks.push(<div key={blocks.length}>{line}</div>)
+  }
+ }
+ flush()
+ return blocks
+}
+
+function OfficialSources({turn}){
+ const multi=turn.part_sources?.length
+ const seen=new Set()
+ const ids=multi?turn.part_sources:turn.sources.map(r=>r.chunk_id)
+ return <>
+  {!multi&&<small>AI generation is temporarily unavailable. Here is the most relevant information from the official knowledge base.</small>}
+  {ids.map((id,i)=>{
+   const source=turn.sources.find(r=>r.chunk_id===id)
+   const repeat=seen.has(id)
+   seen.add(id)
+   return <div key={i}>
+    {multi&&<b>Question {i+1}</b>}
+    {!source?<p>No supporting information found in the knowledge base.</p>:repeat?
+     <p>See the excerpt for question {ids.indexOf(id)+1}.</p>:
+     <><Excerpt text={source.excerpt}/><Evidence r={source} compact/></>}
+   </div>
+  })}
+ </>
+}
+
+function Retry({turn,onRetry}){
+ const [now,tick]=state(Date.now)
+ const remaining=Math.max(0,Math.ceil(((turn.retryAt||0)-now)/1000))
+ useEffect(()=>{
+  if(!remaining)return
+  const timer=setInterval(()=>tick(Date.now()),250)
+  return ()=>clearInterval(timer)
+ },[remaining])
+ return <button disabled={remaining>0} onClick={onRetry}><RotateCw/>
+  {remaining?'Retry in '+remaining+'s':turn.error||turn.mode==='retrieval'?'Retry':'Regenerate'}
+ </button>
+}
+
+function Evidence({r,compact}){
  return <details><summary>{r.filename} · §{r.section_number} · p. {r.page_number}–{r.page_end} · cosine {r.relevance_score}</summary>
- <b>{r.document_name}</b><p>{r.section_title}</p><p className="whitespace-pre-line">{r.excerpt}</p>
+ <b>{r.document_name}</b><p>{r.section_title}</p>{!compact&&<p className="whitespace-pre-line">{r.excerpt}</p>}
  <a href={pdf(r)} target="_blank" rel="noreferrer">View original PDF ↗</a></details>
 }
 
@@ -71,7 +124,7 @@ function App(){
   patch({title:chat.title==='New chat'?question.slice(0,44):chat.title,turns:[...prev,turn]})
   try{
    const {data}=await requestAnswer(api,question,id,prev)
-   patch({turns:[...prev,{question,...data}]})
+   patch({turns:[...prev,{question,...data,retryAt:data.retry_after?Date.now()+data.retry_after*1000:0}]})
   }catch(e){patch({turns:[...prev,{question,error:e.response?.status===429?'Rate limited. Retry in a minute.':'Could not reach support. Please retry.'}]})}
   finally{wait(false)}
  }
@@ -98,11 +151,11 @@ function App(){
  {page==='Knowledge base'&&<><input placeholder="Filter by category or filename" onChange={e=>find(e.target.value)}/>{!docs.length&&<p>Waiting for documents…</p>}{docs.filter(d=>JSON.stringify(d).toLowerCase().includes(term.toLowerCase())).map(d=><article key={d.filename}><small>{d.category} · {d.filename}</small><h3>{d.document_title}</h3>{d.pages} pages · {d.chunks} chunks · Indexed <a href={pdf(d)} target="_blank" rel="noreferrer">Preview ↗</a></article>)}</>}
  {page==='Chat'&&(!chat.turns.length?<div className="welcome"><small>INTELLIGENT FINANCIAL SUPPORT ASSISTANT</small><h1>How can I help today?</h1><p>Ask a question or explore a topic to see the policy behind the answer.</p>
  <div className="grid sm:grid-cols-2 gap-3 mt-7">{topics.map(([Icon,label,prompt])=><button disabled={busy} className="topic" key={label} onClick={()=>send(prompt)}><i><Icon/></i><span className="grow"><b>{label}</b><p>{prompt}</p></span><ArrowUpRight/></button>)}</div></div>:
- chat.turns.map((t,j)=><div key={j}><div className="bubble">{t.question}</div><h2><i><Layers/></i>FinBase AI</h2>
- <div className="answer"><Markdown remarkPlugins={[gfm]}>{t.answer||t.error||'Searching documents…'}</Markdown></div>
- {t.sources?.map(r=><Evidence key={r.chunk_id} r={r}/>)}
+ chat.turns.map((t,j)=><div key={j}><div className="bubble">{t.question}</div><h2><i><Layers/></i>{t.mode==='retrieval'?'Official document excerpts':'FinBase AI'}</h2>
+ <div className="answer">{t.mode==='retrieval'&&t.sources?.length?<OfficialSources turn={t}/>:<Markdown remarkPlugins={[gfm]}>{t.answer||t.error||'Searching documents…'}</Markdown>}</div>
+ {t.mode!=='retrieval'&&t.sources?.map(r=><Evidence key={r.chunk_id} r={r}/>)}
  <div className="flex items-center">{t.answer&&<><small>{t.mode} · {t.response_time_ms} ms</small><button title="Copy" onClick={async()=>{await navigator.clipboard.writeText(t.answer);mark(id+j)}}><Copy/>{copied===id+j?'Copied':''}</button></>}
- {j===chat.turns.length-1&&!busy&&<button onClick={()=>send(t.question,true)}><RotateCw/>{t.error?'Retry':'Regenerate'}</button>}</div></div>))}
+ {j===chat.turns.length-1&&!busy&&!t.part_sources?.length&&<Retry turn={t} onRetry={()=>send(t.question,true)}/>}</div></div>))}
  <div ref={end}/></div></section>
  {page==='Chat'&&<footer><div><textarea rows="2" maxLength="800" value={q} placeholder="Ask about FinBase policies…" onChange={e=>type(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send(q)}}}/><button aria-label="Send" className="primary" disabled={busy||!q.trim()} onClick={()=>send(q)}><ArrowUp/></button></div><p>Check the cited policy before acting. Never share passwords or OTPs.</p></footer>}
  </main></div>

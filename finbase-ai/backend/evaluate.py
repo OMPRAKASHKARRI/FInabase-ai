@@ -80,9 +80,9 @@ def generate(report,jobs,previous=None):
             time.sleep(max(0,pause_until-time.monotonic()))
         start = time.monotonic()
         answer,refs,mode = respond(query,hits,current_question=row['question'],audit=audit)
-        if audit.get('error')=='network':
+        if audit.get('error')in {'network','network_error'}:
             raise SystemExit('Network unavailable for Groq evaluation')
-        if audit.get('error')=='rate_limit':
+        if audit.get('error') in {'rate_limit','cooldown_active'}:
             delay = audit.get('retry_after',60)
             print('Provider requested wait (s)',delay,flush=True)
             report.setdefault('limits',[]).append(dict(id=row['id'],wait_seconds=delay))
@@ -90,15 +90,15 @@ def generate(report,jobs,previous=None):
                 time.sleep(max(2,delay+1))
                 retry = {}
                 answer,refs,mode = respond(query,hits,current_question=row['question'],audit=retry)
-                retry['attempts'] = retry.get('attempts',0)+audit['attempts']
+                retry['attempts'] = retry.get('attempts',0)+audit.get('attempts',0)
                 audit = retry
         elapsed = round(1000*(time.monotonic()-start),2)
         if audit.get('attempts'):
             pause_until = time.monotonic()+max(6,float(os.getenv('EVAL_INTERVAL_SECONDS','10')))
         error = audit.get('error','')
-        if error=='rate_limit':
+        if error in {'rate_limit','cooldown_active'}:
             report['retry_after_epoch'] = time.time()+audit.get('retry_after',60)
-        if error in {'http_400','http_401','http_403','http_404','rate_limit'}:
+        if audit.get('permanent') or error in {'http_400','http_401','http_403','http_404','rate_limit','cooldown_active'}:
             stopped = True
         if key and key in answer:
             raise SystemExit('Refusing to store a response containing a credential')

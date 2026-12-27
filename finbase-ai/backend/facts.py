@@ -12,10 +12,26 @@ NUMBER = re.compile(
 )
 
 
+CARDINALS = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
+VALUES = {word:i for i,word in enumerate(CARDINALS)}
+VALUES.update({w:i*10 for i,w in enumerate('twenty thirty forty fifty sixty seventy eighty ninety'.split(),2)})
+WORD_VALUE = re.compile(r'\b('+'|'.join(VALUES)+r')(?:[ -]('+'|'.join(CARDINALS[1:10])+
+                        r'))?(?=[ -]*(?:%|(?:percent|rupee|lakh|month|year|hour|day|business day|calendar day|working day)s?\b))',re.I)
+
+
+def normalize(text):
+    def replace(m):
+        first = VALUES[m[1].lower()]
+        if m[2] and first < 20:
+            return m[0]
+        return str(first + VALUES.get((m[2] or '').lower(),0))
+    return WORD_VALUE.sub(replace,text.replace('−','-').replace('‑','-').replace('‐','-'))
+
+
 def numbers(text):
     """Return normalized (unit, value) pairs. Money and rates are never interchangeable."""
     facts = set()
-    for m in NUMBER.finditer(text.replace('−','-').replace('‑','-').replace('‐','-')):
+    for m in NUMBER.finditer(normalize(text)):
         value = m['value'].replace(',', '')
         unit = (m['unit'] or '').lower().rstrip('s')
         if ':' in value:
@@ -35,25 +51,88 @@ def numbers(text):
     return facts
 
 
+def deposit_rates(refs):
+    for r in refs:
+        body = r['text']
+        if not re.search(r'fixed deposits?',body,re.I) or 'Senior Citizen Rate' not in body:
+            continue
+        for line in body.splitlines():
+            columns = line.split('|')
+            if len(columns)==4:
+                rates = [re.match(r'\s*(\d+(?:\.\d+)?)%',c) for c in columns[1:3]]
+                if all(rates):
+                    yield tuple(Decimal(m[1]) for m in rates)
+
+
+def cooling_limit(refs):
+    for r in refs:
+        if 'upi' in r['text'].lower():
+            m = re.search(r'maximum cumulative limit of (₹[\d,]+) for the initial \d+ hours '
+                          r'following the PIN reset',' '.join(r['text'].split()),re.I)
+            if m:
+                return next(iter(numbers(m[1])))
+
+
+def rejected(clause, match, fact, query, refs):
+    # Require a complete, narrowly scoped denial and a conflicting positive rule.
+    if fact not in numbers(query):
+        return False
+    template = (clause[:match.start()]+'#'+clause[match.end():]).strip(' .!').lower()
+    if fact[0]=='%' and re.search(r'\b(?:fds?|fixed deposits?)\b',query,re.I):
+        rates = list(deposit_rates(refs))
+        return bool(rates and fact[1]>max(max(pair) for pair in rates) and re.fullmatch(
+            r'(?:no,\s*)?finbase does not offer #(?: (?:fd |fixed deposit )?interest(?: on fixed deposits?)?)?',template))
+    if fact[0]=='money' and re.search(r'\bUPI\b',query,re.I) and re.search(r'reset',query,re.I):
+        limit = cooling_limit(refs)
+        return bool(limit and fact!=limit and re.fullmatch(
+            r'(?:no,\s*)?(?:the )?immediate upi limit is not #',template))
+    return False
+
+
 def supported_numbers(answer, query, refs):
     evidence = numbers('\n'.join(r['text'] for r in refs))
-    # A customer's elapsed time is a scenario parameter, never a new policy fee.
-    inputs = {x for x in numbers(query) if x[0] in {'month', 'day', 'hour', 'year'}}
-    for fact in numbers(answer):
-        if fact in evidence:
-            continue
-        if fact==('money',0) and zero_fee_supported(answer,query,refs):
-            continue
-        if fact in inputs:
-            unit, value = fact
-            # Do not turn a supplied duration into an invented eligibility threshold.
-            if re.search(rf'(?:minimum|initial|first|lock[- ]?in|at least|must wait|only after)'
-                         rf'(?:\s+\w+){{0,3}}\s+{value}\s+{unit}s?\b', answer, re.I):
+    inputs = numbers(query)
+    rates = list(deposit_rates(refs)) if re.search(r'\bfds?\b|fixed deposits?',query+' '+answer,re.I) else []
+    listed = {value for pair in rates for value in pair}
+    text = re.sub(r'\bRs\.(?=\s*\d)','Rs ',normalize(answer),flags=re.I)
+    for clause in re.split(r'[;\n!?]|\.(?!\d)|,?\s+(?:but|and|however|so)\s+',text,flags=re.I):
+        for m in NUMBER.finditer(clause):
+            fact = next(iter(numbers(m[0])))
+            unit,value = fact
+            prefix = clause[:m.start()].lower()
+            if unit=='%' and rates:
+                denied = re.search(r'\b(?:does not offer|is not|never offers?)\s*$',prefix)
+                if denied or value>max(listed):
+                    if not rejected(clause,m,fact,query,refs):
+                        return False
+                    continue
+                if re.search(r'highest|max(?:imum)?\b',prefix):
+                    column = 0 if 'regular' in prefix else 1
+                    if value!=max(pair[column] for pair in rates):
+                        return False
+            if unit=='money' and re.search(r'immediate upi limit',prefix):
+                limit = cooling_limit(refs)
+                if not limit:
+                    return False
+                if fact!=limit:
+                    if not rejected(clause,m,fact,query,refs):
+                        return False
+                elif re.search(r'\bnot\s*$',prefix):
+                    return False
+                continue
+            if fact in evidence:
+                continue
+            if fact==('money',0) and zero_fee_supported(clause,query,refs):
+                continue
+            if fact in inputs and unit in {'month','day','year','hour'}:
+                if re.search(r'minimum|initial|first|lock[- ]?in|at least|must wait|only after|threshold|eligib|requires?|starts?|maximum',clause,re.I):
+                    return False
+                if re.search(r'\b(?:within|after|before|at|for|in|during|an?|your|completed|completing)\s*$',prefix):
+                    continue
+            if unit=='day' and any(u.endswith(' day') and v==value for u,v in evidence):
+                continue
+            if not rejected(clause,m,fact,query,refs):
                 return False
-            continue
-        if fact[0] == 'day' and any(u.endswith(' day') and v == fact[1] for u,v in evidence):
-            continue
-        return False
     return True
 
 
@@ -135,6 +214,7 @@ class Schedule:
 
     def rate(self, query):
         """An ordinal month or 'within N months' precedes completion of month N."""
+        query = normalize(query)
         match = list(MONTHS.finditer(query))[-1]
         elapsed = Decimal(match[1])
         before = bool(re.search(r'\b(?:within|before|during|first|initial|prior to|less than|under)'
@@ -166,6 +246,7 @@ def schedule(refs):
 
 def conditional_check(query, answer, refs):
     """None means the charge schedule is outside the scope of this question."""
+    query,answer = normalize(query),normalize(answer)
     if not is_foreclosure(query) or not (MONTHS.search(query) or
             re.search(r'charge|fee|rate|cost|penalty|how much',query,re.I) or '%' in answer):
         return None

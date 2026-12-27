@@ -26,12 +26,14 @@ const hooks=registerHooks({load(url,context,next) {
 const turns=[]
 const evidence={chunk_id:'0123456789abcdef',filename:'sample_1.pdf',document_id:'sample_1',
   section_number:'1',page_number:1,page_end:2,preview_page:2,excerpt:'Test excerpt'}
+let fixture
 let pause
 axios.defaults.adapter=async config=>{
   if(config.url==='/chat'){
     const data=JSON.parse(config.data)
     turns.push(data)
     if(pause)await pause
+    if(fixture)return {status:200,data:fixture}
     return {status:200,data:{answer:'Test response',mode:'rag',sources:[evidence]}}
   }
   return {status:200,data:config.url==='/documents'?[]:{}}
@@ -99,6 +101,34 @@ test('React interactions with isolated HTTP fixtures',async t=>{
       await React.act(async()=>{finish();await pause})
       pause=null
       assert.ok($('.answer'))
+    })
+    await t.test('official fallback shows a single excerpt and respects cooldown',async()=>{
+      fixture={answer:'Test excerpt',mode:'retrieval',retry_after:.4,
+        sources:[{...evidence,excerpt:'Test excerpt\n• Rule\nRate | Term\n8% | 1 year'}]}
+      await click(button('New chat'))
+      await click($('.topic'))
+      assert.match($('.answer').textContent,/temporarily unavailable/)
+      assert.equal($('.answer').textContent.split('Test excerpt').length,2)
+      assert.equal($('.answer table').rows.length,2)
+      assert.match($('details a').href,/#page=2$/)
+      assert.equal(button('Retry').disabled,true)
+      const count=turns.length
+      await click(button('Retry'))
+      assert.equal(turns.length,count)
+      await React.act(async()=>{await new Promise(resolve=>setTimeout(resolve,650))})
+      fixture=null
+      await click(button('Retry'))
+      assert.equal(turns.length,count+1)
+      assert.equal($('.answer').textContent,'Test response')
+    })
+    await t.test('multi-part excerpts link repeated sources and label missing evidence',async()=>{
+      fixture={answer:'Evidence',mode:'retrieval',sources:[evidence],part_sources:[evidence.chunk_id,null,evidence.chunk_id]}
+      await click(button('New chat'))
+      await click($('.topic'))
+      assert.match($('.answer').textContent,/No supporting information/)
+      assert.match($('.answer').textContent,/See the excerpt for question 1/)
+      assert.equal(document.querySelectorAll('details').length,1)
+      fixture=null
     })
     await t.test('theme, rename, navigation, history and delete remain usable',async()=>{
       await click(button('Dark mode'))
